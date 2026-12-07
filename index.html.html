@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Shantanu Joglekar • Body Measurements &amp; Weight Tracker</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- D3.js v7 for crisp, responsive, touch-interactive charts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased overflow-x-hidden pb-24 md:pb-10 transition-colors duration-200">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Profile Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+          SJ
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate text-slate-900 dark:text-white">
+            Shantanu Joglekar
+          </h1>
+          <p id="header-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            05 Oct – 07 Dec 2026 • 64 Days
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Metric / Imperial Unit Toggle -->
+        <button
+          id="btn-unit-toggle"
+          type="button"
+          class="min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95"
+          title="Switch between Metric (kg/cm) and Imperial (lbs/in)"
+        >
+          kg / cm
+        </button>
+
+        <!-- Copy Summary Button -->
+        <button
+          id="btn-share-summary"
+          type="button"
+          class="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95"
+          title="Copy Progress Summary"
+          aria-label="Copy Progress Summary"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          class="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition active:scale-95"
+          title="Toggle Dark Mode"
+          aria-label="Toggle Dark Mode"
+        >
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <!-- Add Entry CTA (Desktop) -->
+        <button
+          id="btn-open-modal-top"
+          type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition active:scale-95"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Log Entry
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Segmented Navigation Tabs -->
+    <div class="hidden md:block border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/50">
+      <div class="max-w-5xl mx-auto px-4 py-2 flex items-center gap-2">
+        <button data-tab="overview" class="nav-tab-desktop px-4 py-2 rounded-xl text-sm font-semibold transition">
+          Overview
+        </button>
+        <button data-tab="measurements" class="nav-tab-desktop px-4 py-2 rounded-xl text-sm font-semibold transition">
+          Body Measurements
+        </button>
+        <button data-tab="daily" class="nav-tab-desktop px-4 py-2 rounded-xl text-sm font-semibold transition">
+          Daily Weight Log
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-4 sm:pt-6 space-y-5">
+
+    <!-- ==================== HERO KPI SUMMARY STRIP ==================== -->
+    <section aria-label="Progress Summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- KPI 1: Current Weight & Loss -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Current Weight</span>
+          <span id="kpi-weight-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400">
+            -9.2 kg
+          </span>
+        </div>
+        <div id="kpi-current-weight" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          127.3 <span class="text-sm font-semibold text-slate-400">kg</span>
+        </div>
+        <p id="kpi-weight-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Start: 136.5 kg (-6.7%)
+        </p>
+      </div>
+
+      <!-- KPI 2: Weekly Pace -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Weekly Avg</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-400">
+            Pace
+          </span>
+        </div>
+        <div id="kpi-weekly-pace" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          -1.02 <span class="text-sm font-semibold text-slate-400">kg/wk</span>
+        </div>
+        <p id="kpi-pace-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Across 9.0 weeks
+        </p>
+      </div>
+
+      <!-- KPI 3: Total Measurement Loss -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Reduced</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-950/80 dark:text-violet-400">
+            7 Sites
+          </span>
+        </div>
+        <div id="kpi-total-cm" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          -38.0 <span class="text-sm font-semibold text-slate-400">cm</span>
+        </div>
+        <p id="kpi-cm-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          675.5 → 637.5 cm
+        </p>
+      </div>
+
+      <!-- KPI 4: Biggest Site Drop -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Top Milestone</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-400">
+            Hips
+          </span>
+        </div>
+        <div id="kpi-top-drop" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          -15.5 <span class="text-sm font-semibold text-slate-400">cm</span>
+        </div>
+        <p id="kpi-top-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          144.5 → 129.0 cm
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="view-overview" class="space-y-5">
+
+      <!-- Weight Trend Interactive Chart Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Weight Progress Trend</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Touch or drag across chart to inspect daily values &amp; 7-day avg</p>
+          </div>
+          <!-- Range Filter Pills -->
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start sm:self-auto">
+            <button data-range="all" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">All</button>
+            <button data-range="30" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">30D</button>
+            <button data-range="14" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">14D</button>
+          </div>
+        </div>
+
+        <!-- Live Scrub Readout Banner -->
+        <div id="weight-scrub-bar" class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+            <span id="scrub-date" class="font-semibold text-slate-700 dark:text-slate-200">Latest: 07 Dec 2026</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="scrub-weight" class="font-bold text-slate-900 dark:text-white">127.3 kg</span>
+            <span id="scrub-ma" class="text-slate-500 dark:text-slate-400">7d Avg: 127.7 kg</span>
+          </div>
+        </div>
+
+        <!-- D3 SVG Container -->
+        <div id="weight-chart-container" class="w-full h-60 sm:h-72 relative select-none touch-pan-y"></div>
+
+        <!-- Chart Legend -->
+        <div class="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-0.5 bg-emerald-500 inline-block rounded-full"></span>
+            <span>Daily Weight</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-0.5 bg-sky-500 border-b border-dashed inline-block"></span>
+            <span>7-Day Moving Avg</span>
+          </div>
+          <div class="ml-auto font-medium text-slate-600 dark:text-slate-300" id="weight-minmax-label">
+            High: 136.5 • Low: 127.3
+          </div>
+        </div>
+      </div>
+
+      <!-- Body Site Progress Grid & Weekly Weight Averages -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Body Measurements Snapshot (Start vs Latest) -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Body Site Progress</h2>
+              <p id="snapshot-date-range" class="text-xs text-slate-500 dark:text-slate-400">05 Oct 2026 vs 07 Dec 2026</p>
+            </div>
+            <button
+              id="btn-goto-measurements"
+              type="button"
+              class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline px-2 py-1 rounded-lg"
+            >
+              View Trends →
+            </button>
+          </div>
+          <div id="site-progress-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Weekly Weight Breakdown -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Weekly Weight Averages</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Monday–Sunday weekly mean progression</p>
+          </div>
+          <div id="weekly-avg-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BODY MEASUREMENTS ==================== -->
+    <section id="view-measurements" class="hidden space-y-5">
+
+      <!-- Interactive Body Measurements Chart -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Measurement Trends</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Switch groups for an optimal mobile y-axis scale</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start sm:self-auto">
+            <button data-group="core" class="mgroup-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Core</button>
+            <button data-group="legs" class="mgroup-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Legs</button>
+            <button data-group="arms" class="mgroup-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Arms</button>
+          </div>
+        </div>
+
+        <!-- Live Scrub Banner for Measurements -->
+        <div id="meas-scrub-bar" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mb-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+          <span id="meas-scrub-date" class="font-bold text-slate-700 dark:text-slate-200">07 Dec 2026</span>
+          <div id="meas-scrub-values" class="flex flex-wrap items-center gap-3"></div>
+        </div>
+
+        <!-- D3 Chart Container -->
+        <div id="meas-chart-container" class="w-full h-60 sm:h-72 relative select-none touch-pan-y"></div>
+
+        <!-- Legend -->
+        <div id="meas-chart-legend" class="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs"></div>
+      </div>
+
+      <!-- Checkpoint Comparison Tool -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white mb-1">Compare Check-ins</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Pick any two measurement dates to compare exact changes</p>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div>
+            <label for="compare-from" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">From Date</label>
+            <select id="compare-from" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label for="compare-to" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">To Date</label>
+            <select id="compare-to" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+        </div>
+
+        <div id="comparison-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Mobile-Friendly Check-in History Cards (No Horizontal Scroll!) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">All Weekly Check-ins</h2>
+          <span id="checkin-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">9 records</span>
+        </div>
+        <div id="checkin-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DAILY WEIGHT LOG ==================== -->
+    <section id="view-daily" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Daily Weight Log</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Complete daily scale history with day-over-day change</p>
+          </div>
+          <!-- Month Filter Chips -->
+          <div id="month-filter-bar" class="flex flex-wrap items-center gap-1.5">
+            <button data-month="all" class="month-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">All</button>
+            <button data-month="2026-12" class="month-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Dec 26</button>
+            <button data-month="2026-11" class="month-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Nov 26</button>
+            <button data-month="2026-10" class="month-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Oct 26</button>
+          </div>
+        </div>
+
+        <!-- Daily Log List -->
+        <div id="daily-log-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+      </div>
+
+      <!-- Data Management Footer -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-2 text-xs text-slate-500 dark:text-slate-400">
+        <span>New entries are saved locally on this device.</span>
+        <button
+          id="btn-reset-data"
+          type="button"
+          class="text-rose-600 dark:text-rose-400 font-semibold hover:underline py-1"
+        >
+          Reset to PDF Baseline
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE FLOATING ADD BUTTON ==================== -->
+  <button
+    id="btn-open-modal-fab"
+    type="button"
+    class="sm:hidden fixed right-4 bottom-20 z-30 w-13 h-13 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/30 flex items-center gap-1.5 font-semibold text-sm active:scale-95 transition"
+    aria-label="Log New Entry"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+    </svg>
+    <span>Log</span>
+  </button>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pb-[env(safe-area-inset-bottom)]">
+    <div class="grid grid-cols-3 gap-1 py-1.5 max-w-md mx-auto">
+      <button data-tab="overview" class="nav-tab-mobile min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+        </svg>
+        <span>Overview</span>
+      </button>
+
+      <button data-tab="measurements" class="nav-tab-mobile min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+        </svg>
+        <span>Body</span>
+      </button>
+
+      <button data-tab="daily" class="nav-tab-mobile min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Daily Log</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== LOG NEW ENTRY MODAL (BOTTOM SHEET ON MOBILE) ==================== -->
+  <div id="entry-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <!-- Modal Header -->
+      <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Log New Entry</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Shantanu Joglekar • Saved in kg &amp; cm</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="px-5 pt-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" id="modal-tab-weight" class="py-2 rounded-lg text-xs font-semibold transition">Daily Weight</button>
+          <button type="button" id="modal-tab-meas" class="py-2 rounded-lg text-xs font-semibold transition">Body Measurements</button>
+        </div>
+      </div>
+
+      <!-- Form 1: Weight -->
+      <form id="form-add-weight" class="p-5 space-y-4">
+        <div>
+          <label for="input-w-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Date</label>
+          <input id="input-w-date" type="date" required class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="input-w-val" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Weight (kg)</label>
+          <input id="input-w-val" type="number" step="0.1" min="40" max="250" placeholder="e.g. 127.0" required class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <button type="submit" class="w-full min-h-[46px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm active:scale-[0.99] transition">
+          Save Weight Entry
+        </button>
+      </form>
+
+      <!-- Form 2: Body Measurements -->
+      <form id="form-add-meas" class="hidden p-5 space-y-4">
+        <div>
+          <label for="input-m-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Check-in Date</label>
+          <input id="input-m-date" type="date" required class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-m-chest" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Chest (cm)</label>
+            <input id="input-m-chest" type="number" step="0.5" required placeholder="129" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="input-m-waist" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Waist (cm)</label>
+            <input id="input-m-waist" type="number" step="0.5" required placeholder="137" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="input-m-hips" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Hips (cm)</label>
+            <input id="input-m-hips" type="number" step="0.5" required placeholder="129" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="input-m-rArm" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">R Arm (cm)</label>
+            <input id="input-m-rArm" type="number" step="0.5" required placeholder="44" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="input-m-lArm" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">L Arm (cm)</label>
+            <input id="input-m-lArm" type="number" step="0.5" required placeholder="45" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="input-m-rLeg" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">R Leg (cm)</label>
+            <input id="input-m-rLeg" type="number" step="0.5" required placeholder="76" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div class="col-span-2">
+            <label for="input-m-lLeg" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">L Leg (cm)</label>
+            <input id="input-m-lLeg" type="number" step="0.5" required placeholder="77.5" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+        <button type="submit" class="w-full min-h-[46px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm active:scale-[0.99] transition">
+          Save Measurement Check-in
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== INLINE CONFIRMATION MODAL (NO NATIVE CONFIRM) ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">Reset to PDF Baseline?</h3>
+      <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+        This will restore Shantanu Joglekar's original 64 daily weight records and 9 body measurement check-ins from the PDF, clearing any manually added entries.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+          Cancel
+        </button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">
+          Reset Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div id="toast-msg" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg whitespace-nowrap">
+      Done
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. EXACT BASELINE DATASET EXTRACTED FROM body measurements.pdf
+      // =========================================================================
+      const STORAGE_KEY = 'shantanu_joglekar_tracker_v1';
+
+      const BASELINE_WEIGHTS = [
+        // October 2026 (05-Oct-26 to 31-Oct-26)
+        { date: '2026-10-05', weight: 136.5 },
+        { date: '2026-10-06', weight: 136.0 },
+        { date: '2026-10-07', weight: 134.9 },
+        { date: '2026-10-08', weight: 134.4 },
+        { date: '2026-10-09', weight: 135.0 },
+        { date: '2026-10-10', weight: 134.7 },
+        { date: '2026-10-11', weight: 133.9 },
+        { date: '2026-10-12', weight: 134.2 },
+        { date: '2026-10-13', weight: 133.9 },
+        { date: '2026-10-14', weight: 133.6 },
+        { date: '2026-10-15', weight: 132.6 },
+        { date: '2026-10-16', weight: 133.0 },
+        { date: '2026-10-17', weight: 133.5 },
+        { date: '2026-10-18', weight: 133.1 },
+        { date: '2026-10-19', weight: 133.8 },
+        { date: '2026-10-20', weight: 134.1 },
+        { date: '2026-10-21', weight: 133.4 },
+        { date: '2026-10-22', weight: 133.0 },
+        { date: '2026-10-23', weight: 133.3 },
+        { date: '2026-10-24', weight: 132.5 },
+        { date: '2026-10-25', weight: 132.9 },
+        { date: '2026-10-26', weight: 132.9 },
+        { date: '2026-10-27', weight: 132.4 },
+        { date: '2026-10-28', weight: 131.6 },
+        { date: '2026-10-29', weight: 131.6 },
+        { date: '2026-10-30', weight: 132.1 },
+        { date: '2026-10-31', weight: 132.1 },
+        // November 2026 (01-Nov-26 to 30-Nov-26)
+        { date: '2026-11-01', weight: 132.5 },
+        { date: '2026-11-02', weight: 131.8 },
+        { date: '2026-11-03', weight: 131.8 },
+        { date: '2026-11-04', weight: 130.5 },
+        { date: '2026-11-05', weight: 130.9 },
+        { date: '2026-11-06', weight: 130.5 },
+        { date: '2026-11-07', weight: 130.5 },
+        { date: '2026-11-08', weight: 130.2 },
+        { date: '2026-11-09', weight: 129.7 },
+        { date: '2026-11-10', weight: 130.6 },
+        { date: '2026-11-11', weight: 131.0 },
+        { date: '2026-11-12', weight: 130.5 },
+        { date: '2026-11-13', weight: 130.5 },
+        { date: '2026-11-14', weight: 130.8 },
+        { date: '2026-11-15', weight: 130.8 },
+        { date: '2026-11-16', weight: 130.5 },
+        { date: '2026-11-17', weight: 130.1 },
+        { date: '2026-11-18', weight: 130.3 },
+        { date: '2026-11-19', weight: 129.5 },
+        { date: '2026-11-20', weight: 129.6 },
+        { date: '2026-11-21', weight: 129.2 },
+        { date: '2026-11-22', weight: 129.3 },
+        { date: '2026-11-23', weight: 129.1 },
+        { date: '2026-11-24', weight: 129.2 },
+        { date: '2026-11-25', weight: 129.4 },
+        { date: '2026-11-26', weight: 128.7 },
+        { date: '2026-11-27', weight: 128.1 },
+        { date: '2026-11-28', weight: 128.1 },
+        { date: '2026-11-29', weight: 127.8 },
+        { date: '2026-11-30', weight: 127.4 },
+        // December 2026 (01-Dec-26 to 07-Dec-26)
+        { date: '2026-12-01', weight: 127.8 },
+        { date: '2026-12-02', weight: 128.5 },
+        { date: '2026-12-03', weight: 127.8 },
+        { date: '2026-12-04', weight: 127.5 },
+        { date: '2026-12-05', weight: 127.5 },
+        { date: '2026-12-06', weight: 127.6 },
+        { date: '2026-12-07', weight: 127.3 }
+      ];
+
+      const BASELINE_MEASUREMENTS = [
+        { date: '2026-10-05', chest: 137.0, waist: 143.0, rArm: 44.0, lArm: 45.5, rLeg: 79.5, lLeg: 82.0, hips: 144.5 },
+        { date: '2026-10-19', chest: 134.0, waist: 141.0, rArm: 44.0, lArm: 45.0, rLeg: 80.0, lLeg: 81.0, hips: 139.0 },
+        { date: '2026-10-26', chest: 132.0, waist: 140.0, rArm: 44.0, lArm: 45.0, rLeg: 81.0, lLeg: 80.0, hips: 136.0 },
+        { date: '2026-11-02', chest: 131.5, waist: 140.5, rArm: 44.5, lArm: 44.5, rLeg: 82.0, lLeg: 82.0, hips: 133.0 },
+        { date: '2026-11-09', chest: 131.0, waist: 139.0, rArm: 43.0, lArm: 43.0, rLeg: 80.0, lLeg: 79.0, hips: 134.0 },
+        { date: '2026-11-16', chest: 132.0, waist: 139.0, rArm: 42.0, lArm: 43.0, rLeg: 80.0, lLeg: 80.0, hips: 129.0 },
+        { date: '2026-11-23', chest: 130.0, waist: 139.0, rArm: 44.5, lArm: 44.5, rLeg: 79.0, lLeg: 80.0, hips: 132.0 },
+        { date: '2026-11-30', chest: 130.0, waist: 139.0, rArm: 44.5, lArm: 44.5, rLeg: 79.0, lLeg: 80.0, hips: 132.0 },
+        { date: '2026-12-07', chest: 129.0, waist: 137.0, rArm: 44.0, lArm: 45.0, rLeg: 76.0, lLeg: 77.5, hips: 129.0 }
+      ];
+
+      const SITES = [
+        { key: 'chest', label: 'Chest', color: '#10b981', group: 'core' },
+        { key: 'waist', label: 'Waist', color: '#f59e0b', group: 'core' },
+        { key: 'hips',  label: 'Hips',  color: '#6366f1', group: 'core' },
+        { key: 'rLeg',  label: 'Right Leg', color: '#0ea5e9', group: 'legs' },
+        { key: 'lLeg',  label: 'Left Leg',  color: '#8b5cf6', group: 'legs' },
+        { key: 'rArm',  label: 'Right Arm', color: '#ec4899', group: 'arms' },
+        { key: 'lArm',  label: 'Left Arm',  color: '#14b8a6', group: 'arms' }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE & STORAGE HELPERS
+      // =========================================================================
+      let state = {
+        weights: [],
+        measurements: [],
+        unit: 'metric', // 'metric' (kg, cm) | 'imperial' (lbs, in)
+        activeTab: 'overview',
+        weightRange: 'all',
+        measGroup: 'core',
+        monthFilter: 'all',
+        compareFromIdx: 0,
+        compareToIdx: 8
+      };
+
+      /** Load saved state from localStorage safely, falling back to PDF baseline */
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.weights) && Array.isArray(parsed.measurements)) {
+              state.weights = parsed.weights;
+              state.measurements = parsed.measurements;
+            } else {
+              resetToBaseline(false);
+            }
+          } else {
+            resetToBaseline(false);
+          }
+        } catch (err) {
+          console.error('Storage read error:', err);
+          resetToBaseline(false);
+        }
+        sortDatasets();
+        state.compareFromIdx = 0;
+        state.compareToIdx = Math.max(0, state.measurements.length - 1);
+      }
+
+      /** Persist datasets to localStorage */
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            weights: state.weights,
+            measurements: state.measurements
+          }));
+        } catch (err) {
+          console.error('Storage write error:', err);
+        }
+      }
+
+      /** Restore original PDF baseline data */
+      function resetToBaseline(shouldSave = true) {
+        state.weights = BASELINE_WEIGHTS.map(d => ({ ...d }));
+        state.measurements = BASELINE_MEASUREMENTS.map(d => ({ ...d }));
+        sortDatasets();
+        state.compareFromIdx = 0;
+        state.compareToIdx = state.measurements.length - 1;
+        if (shouldSave) saveData();
+      }
+
+      /** Keep both datasets chronologically sorted */
+      function sortDatasets() {
+        state.weights.sort((a, b) => a.date.localeCompare(b.date));
+        state.measurements.sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      // =========================================================================
+      // 3. UNIT CONVERSION & FORMATTING HELPERS
+      // =========================================================================
+      const KG_TO_LBS = 2.20462;
+      const CM_TO_IN = 0.393701;
+
+      function fmtW(kg) {
+        const val = state.unit === 'metric' ? kg : kg * KG_TO_LBS;
+        return val.toFixed(1);
+      }
+
+      function fmtL(cm) {
+        const val = state.unit === 'metric' ? cm : cm * CM_TO_IN;
+        return val.toFixed(1);
+      }
+
+      function wUnit() {
+        return state.unit === 'metric' ? 'kg' : 'lbs';
+      }
+
+      function lUnit() {
+        return state.unit === 'metric' ? 'cm' : 'in';
+      }
+
+      function fmtSigned(val, decimals = 1) {
+        const num = Number(val);
+        const sign = num > 0 ? '+' : '';
+        return `${sign}${num.toFixed(decimals)}`;
+      }
+
+      function parseISO(isoStr) {
+        const [y, m, d] = isoStr.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function fmtDateShort(isoStr) {
+        const dt = parseISO(isoStr);
+        return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
+      }
+
+      function fmtDateDay(isoStr) {
+        const dt = parseISO(isoStr);
+        return dt.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+      }
+
+      /** Compute 7-day rolling moving average for daily weights */
+      function computeMovingAverages(data) {
+        return data.map((item, idx) => {
+          const start = Math.max(0, idx - 6);
+          const slice = data.slice(start, idx + 1);
+          const avg = slice.reduce((acc, cur) => acc + cur.weight, 0) / slice.length;
+          return { ...item, ma7: avg };
+        });
+      }
+
+      /** Show non-blocking toast notification */
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        msgEl.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      // =========================================================================
+      // 4. RENDERING: HEADER, KPIS & OVERVIEW CARDS
+      // =========================================================================
+      function renderKPIs() {
+        const firstW = state.weights[0];
+        const lastW = state.weights[state.weights.length - 1];
+        const diffW = lastW.weight - firstW.weight;
+        const pctW = (diffW / firstW.weight) * 100;
+
+        // Days & Weeks elapsed
+        const msPerDay = 86400000;
+        const daysElapsed = Math.max(1, Math.round((parseISO(lastW.date) - parseISO(firstW.date)) / msPerDay));
+        const weeksElapsed = Math.max(1, daysElapsed / 7);
+        const weeklyPace = diffW / weeksElapsed;
+
+        // Header subtitle
+        document.getElementById('header-subtitle').textContent =
+          `${fmtDateShort(firstW.date)} – ${fmtDateShort(lastW.date)} • ${state.weights.length} Days`;
+
+        // KPI 1: Weight
+        document.getElementById('kpi-current-weight').innerHTML =
+          `${fmtW(lastW.weight)} <span class="text-sm font-semibold text-slate-400">${wUnit()}</span>`;
+        document.getElementById('kpi-weight-badge').textContent =
+          `${fmtSigned(state.unit === 'metric' ? diffW : diffW * KG_TO_LBS)} ${wUnit()}`;
+        document.getElementById('kpi-weight-sub').textContent =
+          `Start: ${fmtW(firstW.weight)} ${wUnit()} (${fmtSigned(pctW)}%)`;
+
+        // KPI 2: Weekly Pace
+        const paceVal = state.unit === 'metric' ? weeklyPace : weeklyPace * KG_TO_LBS;
+        document.getElementById('kpi-weekly-pace').innerHTML =
+          `${fmtSigned(paceVal, 2)} <span class="text-sm font-semibold text-slate-400">${wUnit()}/wk</span>`;
+        document.getElementById('kpi-pace-sub').textContent =
+          `Across ${weeksElapsed.toFixed(1)} weeks`;
+
+        // KPI 3 & 4: Measurements
+        const firstM = state.measurements[0];
+        const lastM = state.measurements[state.measurements.length - 1];
+        const sumSites = (m) => SITES.reduce((s, site) => s + m[site.key], 0);
+        const startSum = sumSites(firstM);
+        const endSum = sumSites(lastM);
+        const diffSum = endSum - startSum;
+
+        document.getElementById('kpi-total-cm').innerHTML =
+          `${fmtSigned(state.unit === 'metric' ? diffSum : diffSum * CM_TO_IN)} <span class="text-sm font-semibold text-slate-400">${lUnit()}</span>`;
+        document.getElementById('kpi-cm-sub').textContent =
+          `${fmtL(startSum)} → ${fmtL(endSum)} ${lUnit()}`;
+
+        // Find biggest drop site
+        let topSite = SITES[0];
+        let bestDrop = 0;
+        SITES.forEach(s => {
+          const d = lastM[s.key] - firstM[s.key];
+          if (d < bestDrop) {
+            bestDrop = d;
+            topSite = s;
+          }
+        });
+
+        document.getElementById('kpi-top-drop').innerHTML =
+          `${fmtSigned(state.unit === 'metric' ? bestDrop : bestDrop * CM_TO_IN)} <span class="text-sm font-semibold text-slate-400">${lUnit()}</span>`;
+        document.getElementById('kpi-top-sub').textContent =
+          `${topSite.label}: ${fmtL(firstM[topSite.key])} → ${fmtL(lastM[topSite.key])} ${lUnit()}`;
+      }
+
+      function renderSiteProgressList() {
+        const container = document.getElementById('site-progress-list');
+        const firstM = state.measurements[0];
+        const lastM = state.measurements[state.measurements.length - 1];
+        document.getElementById('snapshot-date-range').textContent =
+          `${fmtDateShort(firstM.date)} vs ${fmtDateShort(lastM.date)}`;
+
+        const maxDrop = Math.max(1, ...SITES.map(s => Math.abs(lastM[s.key] - firstM[s.key])));
+
+        container.innerHTML = SITES.map(site => {
+          const startVal = firstM[site.key];
+          const endVal = lastM[site.key];
+          const diff = endVal - startVal;
+          const convDiff = state.unit === 'metric' ? diff : diff * CM_TO_IN;
+          const pctBar = Math.min(100, Math.max(4, (Math.abs(diff) / maxDrop) * 100));
+          const isLoss = diff < 0;
+          const isZero = diff === 0;
+
+          const badgeClass = isLoss
+            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400'
+            : isZero
+              ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+              : 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-400';
+
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${site.color}"></span>
+                  <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">${site.label}</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-slate-500 dark:text-slate-400">${fmtL(startVal)} → <strong class="text-slate-900 dark:text-white">${fmtL(endVal)} ${lUnit()}</strong></span>
+                  <span class="px-2 py-0.5 rounded-full font-bold ${badgeClass}">
+                    ${isZero ? '0.0' : fmtSigned(convDiff)} ${lUnit()}
+                  </span>
+                </div>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${isZero ? 4 : pctBar}%; background-color:${site.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderWeeklyAverages() {
+        const container = document.getElementById('weekly-avg-list');
+        // Group daily weights into 7-day blocks starting from first Monday (Oct 5)
+        const weeks = [];
+        const startDate = parseISO(state.weights[0].date);
+
+        state.weights.forEach(item => {
+          const diffDays = Math.floor((parseISO(item.date) - startDate) / 86400000);
+          const wkIdx = Math.max(0, Math.floor(diffDays / 7));
+          if (!weeks[wkIdx]) weeks[wkIdx] = [];
+          weeks[wkIdx].push(item);
+        });
+
+        const validWeeks = weeks.filter(Boolean).map((entries, idx) => {
+          const avg = entries.reduce((s, e) => s + e.weight, 0) / entries.length;
+          return {
+            num: idx + 1,
+            start: entries[0].date,
+            end: entries[entries.length - 1].date,
+            avg,
+            count: entries.length
+          };
+        });
+
+        // Show newest week first for quick mobile glance
+        const reversed = [...validWeeks].reverse();
+        container.innerHTML = reversed.map((wk, i) => {
+          const prevWk = reversed[i + 1];
+          const delta = prevWk ? wk.avg - prevWk.avg : 0;
+          const convDelta = state.unit === 'metric' ? delta : delta * KG_TO_LBS;
+          const deltaBadge = prevWk
+            ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${delta <= 0 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-400'}">${fmtSigned(convDelta)}</span>`
+            : `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Base</span>`;
+
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-100">Week ${wk.num}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${fmtDateShort(wk.start)} – ${fmtDateShort(wk.end)}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">${fmtW(wk.avg)} <span class="text-[11px] font-medium text-slate-400">${wUnit()}</span></span>
+                ${deltaBadge}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 5. D3.JS INTERACTIVE WEIGHT CHART (TOUCH + MOUSE SCRUBBING)
+      // =========================================================================
+      function renderWeightChart() {
+        const container = document.getElementById('weight-chart-container');
+        if (!container || container.clientWidth === 0) return;
+        container.innerHTML = '';
+
+        const allWithMA = computeMovingAverages(state.weights);
+        let data = allWithMA;
+        if (state.weightRange === '30') data = allWithMA.slice(-30);
+        if (state.weightRange === '14') data = allWithMA.slice(-14);
+
+        const convert = (kg) => state.unit === 'metric' ? kg : kg * KG_TO_LBS;
+        const chartData = data.map(d => ({
+          dateObj: parseISO(d.date),
+          iso: d.date,
+          val: convert(d.weight),
+          ma: convert(d.ma7)
+        }));
+
+        const minVal = d3.min(chartData, d => Math.min(d.val, d.ma));
+        const maxVal = d3.max(chartData, d => Math.max(d.val, d.ma));
+        document.getElementById('weight-minmax-label').textContent =
+          `High: ${maxVal.toFixed(1)} • Low: ${minVal.toFixed(1)} ${wUnit()}`;
+
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        const margin = { top: 14, right: 12, bottom: 28, left: 42 };
+        const innerW = width - margin.left - margin.right;
+        const innerH = height - margin.top - margin.bottom;
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+        const axisText = isDark ? '#94a3b8' : '#64748b';
+
+        const svg = d3.select(container)
+          .append('svg')
+          .attr('width', width)
+          .attr('height', height)
+          .attr('class', 'overflow-visible');
+
+        const defs = svg.append('defs');
+        const grad = defs.append('linearGradient')
+          .attr('id', 'weightAreaGrad')
+          .attr('x1', '0%').attr('y1', '0%')
+          .attr('x2', '0%').attr('y2', '100%');
+        grad.append('stop').attr('offset', '0%').attr('stop-color', '#10b981').attr('stop-opacity', isDark ? 0.28 : 0.22);
+        grad.append('stop').attr('offset', '100%').attr('stop-color', '#10b981').attr('stop-opacity', 0.0);
+
+        const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+        const x = d3.scaleTime()
+          .domain(d3.extent(chartData, d => d.dateObj))
+          .range([0, innerW]);
+
+        const yPad = Math.max(0.6, (maxVal - minVal) * 0.14);
+        const y = d3.scaleLinear()
+          .domain([minVal - yPad, maxVal + yPad])
+          .range([innerH, 0]);
+
+        // Horizontal gridlines
+        g.append('g')
+          .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(''))
+          .call(s => s.select('.domain').remove())
+          .call(s => s.selectAll('line').attr('stroke', gridColor).attr('stroke-width', 1));
+
+        // Y axis labels
+        g.append('g')
+          .call(d3.axisLeft(y).ticks(5).tickFormat(d => d.toFixed(0)))
+          .call(s => s.select('.domain').remove())
+          .call(s => s.selectAll('line').remove())
+          .call(s => s.selectAll('text').attr('fill', axisText).attr('font-size', '11px'));
+
+        // X axis labels
+        const xTicks = width < 420 ? 4 : 6;
+        g.append('g')
+          .attr('transform', `translate(0,${innerH})`)
+          .call(d3.axisBottom(x).ticks(xTicks).tickFormat(d3.timeFormat('%d %b')))
+          .call(s => s.select('.domain').remove())
+          .call(s => s.selectAll('line').remove())
+          .call(s => s.selectAll('text').attr('fill', axisText).attr('font-size', '11px').attr('dy', '0.9em'));
+
+        // Gradient Area
+        const area = d3.area()
+          .x(d => x(d.dateObj))
+          .y0(innerH)
+          .y1(d => y(d.val))
+          .curve(d3.curveMonotoneX);
+
+        g.append('path')
+          .datum(chartData)
+          .attr('fill', 'url(#weightAreaGrad)')
+          .attr('d', area);
+
+        // 7-day Moving Average Line
+        const maLine = d3.line()
+          .x(d => x(d.dateObj))
+          .y(d => y(d.ma))
+          .curve(d3.curveMonotoneX);
+
+        g.append('path')
+          .datum(chartData)
+          .attr('fill', 'none')
+          .attr('stroke', '#0ea5e9')
+          .attr('stroke-width', 2)
+          .attr('stroke-dasharray', '4,4')
+          .attr('opacity', 0.85)
+          .attr('d', maLine);
+
+        // Main Daily Weight Line
+        const mainLine = d3.line()
+          .x(d => x(d.dateObj))
+          .y(d => y(d.val))
+          .curve(d3.curveMonotoneX);
+
+        g.append('path')
+          .datum(chartData)
+          .attr('fill', 'none')
+          .attr('stroke', '#10b981')
+          .attr('stroke-width', 2.5)
+          .attr('stroke-linecap', 'round')
+          .attr('d', mainLine);
+
+        // Focus scrub elements
+        const focusLine = g.append('line')
+          .attr('stroke', isDark ? '#475569' : '#cbd5e1')
+          .attr('stroke-width', 1.5)
+          .attr('stroke-dasharray', '3,3')
+          .attr('y1', 0)
+          .attr('y2', innerH);
+
+        const focusDot = g.append('circle')
+          .attr('r', 5.5)
+          .attr('fill', '#10b981')
+          .attr('stroke', isDark ? '#0f172a' : '#ffffff')
+          .attr('stroke-width', 2.5);
+
+        const updateFocus = (d) => {
+          const cx = x(d.dateObj);
+          const cy = y(d.val);
+          focusLine.attr('x1', cx).attr('x2', cx);
+          focusDot.attr('cx', cx).attr('cy', cy);
+          document.getElementById('scrub-date').textContent = fmtDateDay(d.iso) + ' 2026';
+          document.getElementById('scrub-weight').textContent = `${d.val.toFixed(1)} ${wUnit()}`;
+          document.getElementById('scrub-ma').textContent = `7d Avg: ${d.ma.toFixed(1)} ${wUnit()}`;
+        };
+
+        // Initialize on latest point
+        updateFocus(chartData[chartData.length - 1]);
+
+        // Transparent interactive overlay for touch & mouse scrubbing
+        const bisect = d3.bisector(d => d.dateObj).left;
+        const handlePointer = (clientX) => {
+          const rect = svg.node().getBoundingClientRect();
+          const relX = Math.max(0, Math.min(innerW, clientX - rect.left - margin.left));
+          const x0 = x.invert(relX);
+          const idx = bisect(chartData, x0, 1);
+          const d0 = chartData[idx - 1];
+          const d1 = chartData[idx] || d0;
+          const nearest = (x0 - d0.dateObj > d1.dateObj - x0) ? d1 : d0;
+          updateFocus(nearest);
+        };
+
+        g.append('rect')
+          .attr('width', innerW)
+          .attr('height', innerH)
+          .attr('fill', 'transparent')
+          .style('cursor', 'crosshair')
+          .on('mousemove', (event) => handlePointer(event.clientX))
+          .on('click', (event) => handlePointer(event.clientX))
+          .on('touchstart', (event) => {
+            if (event.touches.length) handlePointer(event.touches[0].clientX);
+          }, { passive: true })
+          .on('touchmove', (event) => {
+            if (event.touches.length) handlePointer(event.touches[0].clientX);
+          }, { passive: true });
+      }
+
+      // =========================================================================
+      // 6. D3.JS BODY MEASUREMENTS MULTI-LINE CHART & COMPARISON TOOLS
+      // =========================================================================
+      function renderMeasurementsChart() {
+        const container = document.getElementById('meas-chart-container');
+        if (!container || container.clientWidth === 0) return;
+        container.innerHTML = '';
+
+        const activeSites = SITES.filter(s => s.group === state.measGroup);
+        const convert = (cm) => state.unit === 'metric' ? cm : cm * CM_TO_IN;
+
+        const data = state.measurements.map(m => {
+          const row = { dateObj: parseISO(m.date), iso: m.date };
+          activeSites.forEach(s => { row[s.key] = convert(m[s.key]); });
+          return row;
+        });
+
+        const allVals = [];
+        data.forEach(row => activeSites.forEach(s => allVals.push(row[s.key])));
+        const minV = d3.min(allVals);
+        const maxV = d3.max(allVals);
+
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        const margin = { top: 14, right: 14, bottom: 28, left: 42 };
+        const innerW = width - margin.left - margin.right;
+        const innerH = height - margin.top - margin.bottom;
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? '#1e293b' : '#f1f5f9';
+        const axisText = isDark ? '#94a3b8' : '#64748b';
+
+        const svg = d3.select(container)
+          .append('svg')
+          .attr('width', width)
+          .attr('height', height)
+          .attr('class', 'overflow-visible');
+
+        const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+        const x = d3.scaleTime()
+          .domain(d3.extent(data, d => d.dateObj))
+          .range([0, innerW]);
+
+        const pad = Math.max(0.8, (maxV - minV) * 0.16);
+        const y = d3.scaleLinear()
+          .domain([minV - pad, maxV + pad])
+          .range([innerH, 0]);
+
+        // Gridlines & Axes
+        g.append('g')
+          .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(''))
+          .call(s => s.select('.domain').remove())
+          .call(s => s.selectAll('line').attr('stroke', gridColor));
+
+        g.append('g')
+          .call(d3.axisLeft(y).ticks(5).tickFormat(d => d.toFixed(0)))
+          .call(s => s.select('.domain').remove())
+          .call(s => s.selectAll('line').remove())
+          .call(s => s.selectAll('text').attr('fill', axisText).attr('font-size', '11px'));
+
+        const xTicks = width < 420 ? 4 : 6;
+        g.append('g')
+          .attr('transform', `translate(0,${innerH})`)
+          .call(d3.axisBottom(x).ticks(xTicks).tickFormat(d3.timeFormat('%d %b')))
+          .call(s => s.select('.domain').remove())
+          .call(s => s.selectAll('line').remove())
+          .call(s => s.selectAll('text').attr('fill', axisText).attr('font-size', '11px').attr('dy', '0.9em'));
+
+        // Vertical guide line
+        const focusLine = g.append('line')
+          .attr('stroke', isDark ? '#475569' : '#cbd5e1')
+          .attr('stroke-width', 1.5)
+          .attr('stroke-dasharray', '3,3')
+          .attr('y1', 0)
+          .attr('y2', innerH);
+
+        // Draw lines & points per site
+        const focusDots = {};
+        activeSites.forEach(site => {
+          const lineGen = d3.line()
+            .x(d => x(d.dateObj))
+            .y(d => y(d[site.key]))
+            .curve(d3.curveMonotoneX);
+
+          g.append('path')
+            .datum(data)
+            .attr('fill', 'none')
+            .attr('stroke', site.color)
+            .attr('stroke-width', 2.5)
+            .attr('d', lineGen);
+
+          g.selectAll(`.pt-${site.key}`)
+            .data(data)
+            .enter()
+            .append('circle')
+            .attr('cx', d => x(d.dateObj))
+            .attr('cy', d => y(d[site.key]))
+            .attr('r', 3.5)
+            .attr('fill', site.color)
+            .attr('stroke', isDark ? '#0f172a' : '#ffffff')
+            .attr('stroke-width', 1.5);
+
+          focusDots[site.key] = g.append('circle')
+            .attr('r', 6)
+            .attr('fill', site.color)
+            .attr('stroke', isDark ? '#0f172a' : '#ffffff')
+            .attr('stroke-width', 2.5);
+        });
+
+        // Update legend
+        document.getElementById('meas-chart-legend').innerHTML = activeSites.map(s => `
+          <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color:${s.color}"></span>
+            <span>${s.label}</span>
+          </div>
+        `).join('');
+
+        const updateMeasFocus = (row) => {
+          const cx = x(row.dateObj);
+          focusLine.attr('x1', cx).attr('x2', cx);
+          activeSites.forEach(s => {
+            focusDots[s.key].attr('cx', cx).attr('cy', y(row[s.key]));
+          });
+          document.getElementById('meas-scrub-date').textContent = fmtDateShort(row.iso);
+          document.getElementById('meas-scrub-values').innerHTML = activeSites.map(s => `
+            <span class="inline-flex items-center gap-1 font-semibold text-slate-800 dark:text-slate-100">
+              <span class="w-2 h-2 rounded-full" style="background-color:${s.color}"></span>
+              ${s.label.replace('Right ', 'R ').replace('Left ', 'L ')}: <strong>${row[s.key].toFixed(1)} ${lUnit()}</strong>
+            </span>
+          `).join('');
+        };
+
+        updateMeasFocus(data[data.length - 1]);
+
+        const bisect = d3.bisector(d => d.dateObj).left;
+        const handlePointer = (clientX) => {
+          const rect = svg.node().getBoundingClientRect();
+          const relX = Math.max(0, Math.min(innerW, clientX - rect.left - margin.left));
+          const x0 = x.invert(relX);
+          const idx = bisect(data, x0, 1);
+          const d0 = data[idx - 1];
+          const d1 = data[idx] || d0;
+          const nearest = (x0 - d0.dateObj > d1.dateObj - x0) ? d1 : d0;
+          updateMeasFocus(nearest);
+        };
+
+        g.append('rect')
+          .attr('width', innerW)
+          .attr('height', innerH)
+          .attr('fill', 'transparent')
+          .style('cursor', 'crosshair')
+          .on('mousemove', (e) => handlePointer(e.clientX))
+          .on('click', (e) => handlePointer(e.clientX))
+          .on('touchstart', (e) => {
+            if (e.touches.length) handlePointer(e.touches[0].clientX);
+          }, { passive: true })
+          .on('touchmove', (e) => {
+            if (e.touches.length) handlePointer(e.touches[0].clientX);
+          }, { passive: true });
+      }
+
+      function renderComparisonSection() {
+        const fromSel = document.getElementById('compare-from');
+        const toSel = document.getElementById('compare-to');
+
+        const optionsHtml = state.measurements.map((m, idx) =>
+          `<option value="${idx}">${fmtDateShort(m.date)}</option>`
+        ).join('');
+
+        fromSel.innerHTML = optionsHtml;
+        toSel.innerHTML = optionsHtml;
+
+        state.compareFromIdx = Math.min(state.compareFromIdx, state.measurements.length - 1);
+        state.compareToIdx = Math.min(state.compareToIdx, state.measurements.length - 1);
+        fromSel.value = String(state.compareFromIdx);
+        toSel.value = String(state.compareToIdx);
+
+        const mFrom = state.measurements[state.compareFromIdx];
+        const mTo = state.measurements[state.compareToIdx];
+
+        const cardsEl = document.getElementById('comparison-cards');
+        const totalFrom = SITES.reduce((s, site) => s + mFrom[site.key], 0);
+        const totalTo = SITES.reduce((s, site) => s + mTo[site.key], 0);
+
+        const items = [
+          ...SITES.map(s => ({ label: s.label, from: mFrom[s.key], to: mTo[s.key], color: s.color })),
+          { label: 'Total (7 Sites)', from: totalFrom, to: totalTo, color: '#0f172a', isTotal: true }
+        ];
+
+        cardsEl.innerHTML = items.map(item => {
+          const diff = item.to - item.from;
+          const convDiff = state.unit === 'metric' ? diff : diff * CM_TO_IN;
+          const badgeCls = diff < 0
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : diff > 0
+              ? 'text-amber-600 dark:text-amber-400'
+              : 'text-slate-500';
+
+          return `
+            <div class="p-3 rounded-xl ${item.isTotal ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900' : 'bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800'}">
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">${item.label}</div>
+              <div class="text-base font-extrabold ${badgeCls}">${diff === 0 ? '0.0' : fmtSigned(convDiff)} ${lUnit()}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${fmtL(item.from)} → ${fmtL(item.to)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCheckinHistory() {
+        const listEl = document.getElementById('checkin-history-list');
+        document.getElementById('checkin-count').textContent = `${state.measurements.length} records`;
+
+        const reversed = [...state.measurements].reverse();
+        listEl.innerHTML = reversed.map((m, idx) => {
+          const prev = reversed[idx + 1];
+          const sumCurr = SITES.reduce((s, site) => s + m[site.key], 0);
+          const sumPrev = prev ? SITES.reduce((s, site) => s + prev[site.key], 0) : null;
+          const diffSum = sumPrev !== null ? sumCurr - sumPrev : null;
+          const convDiff = diffSum !== null ? (state.unit === 'metric' ? diffSum : diffSum * CM_TO_IN) : null;
+
+          // Find matching weight on that date
+          const wObj = state.weights.find(w => w.date === m.date);
+
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white">${fmtDateShort(m.date)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                    ${wObj ? `Weight: ${fmtW(wObj.weight)} ${wUnit()}` : 'Check-in'}
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Total: ${fmtL(sumCurr)} ${lUnit()}</div>
+                  ${convDiff !== null
+                    ? `<div class="text-[11px] font-semibold ${diffSum <= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${fmtSigned(convDiff)} ${lUnit()} vs prev</div>`
+                    : `<div class="text-[11px] text-slate-400">Baseline</div>`
+                  }
+                </div>
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 text-center">
+                ${SITES.map(s => `
+                  <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">${s.label.replace('Right ', 'R ').replace('Left ', 'L ')}</div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white mt-0.5">${fmtL(m[s.key])}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 7. DAILY WEIGHT LOG LIST
+      // =========================================================================
+      function renderDailyLog() {
+        const listEl = document.getElementById('daily-log-list');
+        const startWeight = state.weights[0].weight;
+
+        // Build enriched entries with day-over-day delta
+        const enriched = state.weights.map((entry, idx) => {
+          const prev = idx > 0 ? state.weights[idx - 1].weight : null;
+          return {
+            ...entry,
+            dayDelta: prev !== null ? entry.weight - prev : null,
+            cumDelta: entry.weight - startWeight
+          };
+        }).reverse();
+
+        const filtered = state.monthFilter === 'all'
+          ? enriched
+          : enriched.filter(e => e.date.startsWith(state.monthFilter));
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">No weight records for this period.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(item => {
+          const dayDeltaConv = item.dayDelta !== null
+            ? (state.unit === 'metric' ? item.dayDelta : item.dayDelta * KG_TO_LBS)
+            : null;
+          const cumConv = state.unit === 'metric' ? item.cumDelta : item.cumDelta * KG_TO_LBS;
+
+          let deltaHtml = `<span class="text-[11px] text-slate-400">Start</span>`;
+          if (dayDeltaConv !== null) {
+            if (Math.abs(item.dayDelta) < 0.01) {
+              deltaHtml = `<span class="text-[11px] font-semibold text-slate-400">0.0</span>`;
+            } else if (item.dayDelta < 0) {
+              deltaHtml = `<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">▼ ${Math.abs(dayDeltaConv).toFixed(1)}</span>`;
+            } else {
+              deltaHtml = `<span class="text-[11px] font-bold text-rose-500 dark:text-rose-400">▲ ${dayDeltaConv.toFixed(1)}</span>`;
+            }
+          }
+
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">${fmtDateDay(item.date)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Total: ${fmtSigned(cumConv)} ${wUnit()}</div>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="w-14 text-right">${deltaHtml}</div>
+                <div class="text-sm font-extrabold text-slate-900 dark:text-white w-20 text-right">
+                  ${fmtW(item.weight)} <span class="text-[11px] font-medium text-slate-400">${wUnit()}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 8. TAB NAVIGATION & ACTIVE PILL STYLING
+      // =========================================================================
+      function setActiveTab(tabName) {
+        state.activeTab = tabName;
+
+        // Toggle section visibility
+        ['overview', 'measurements', 'daily'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+
+        // Style Desktop Tabs
+        document.querySelectorAll('.nav-tab-desktop').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = `nav-tab-desktop px-4 py-2 rounded-xl text-sm font-semibold transition ${
+            active
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+          }`;
+        });
+
+        // Style Mobile Bottom Tabs
+        document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = `nav-tab-mobile min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition ${
+            active
+              ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/50'
+              : 'text-slate-500 dark:text-slate-400'
+          }`;
+        });
+
+        // Re-render visible D3 chart after layout becomes visible
+        requestAnimationFrame(() => {
+          if (tabName === 'overview') renderWeightChart();
+          if (tabName === 'measurements') renderMeasurementsChart();
+        });
+      }
+
+      function styleFilterButtons() {
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          const active = btn.dataset.range === state.weightRange;
+          btn.className = `range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            active
+              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+              : 'text-slate-500 dark:text-slate-400'
+          }`;
+        });
+
+        document.querySelectorAll('.mgroup-btn').forEach(btn => {
+          const active = btn.dataset.group === state.measGroup;
+          btn.className = `mgroup-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            active
+              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+              : 'text-slate-500 dark:text-slate-400'
+          }`;
+        });
+
+        document.querySelectorAll('.month-btn').forEach(btn => {
+          const active = btn.dataset.month === state.monthFilter;
+          btn.className = `month-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+            active
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+          }`;
+        });
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderSiteProgressList();
+        renderWeeklyAverages();
+        renderComparisonSection();
+        renderCheckinHistory();
+        renderDailyLog();
+        styleFilterButtons();
+        if (state.activeTab === 'overview') renderWeightChart();
+        if (state.activeTab === 'measurements') renderMeasurementsChart();
+      }
+
+      // =========================================================================
+      // 9. MODAL & SHARE / COPY HANDLERS
+      // =========================================================================
+      function openEntryModal(defaultMode = 'weight') {
+        const modal = document.getElementById('entry-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        // Default date to next day after latest or today
+        const latestW = state.weights[state.weights.length - 1];
+        const latestM = state.measurements[state.measurements.length - 1];
+        document.getElementById('input-w-date').value = latestW.date;
+        document.getElementById('input-w-val').value = latestW.weight;
+
+        document.getElementById('input-m-date').value = latestM.date;
+        document.getElementById('input-m-chest').value = latestM.chest;
+        document.getElementById('input-m-waist').value = latestM.waist;
+        document.getElementById('input-m-hips').value = latestM.hips;
+        document.getElementById('input-m-rArm').value = latestM.rArm;
+        document.getElementById('input-m-lArm').value = latestM.lArm;
+        document.getElementById('input-m-rLeg').value = latestM.rLeg;
+        document.getElementById('input-m-lLeg').value = latestM.lLeg;
+
+        setModalMode(defaultMode);
+      }
+
+      function closeEntryModal() {
+        const modal = document.getElementById('entry-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function setModalMode(mode) {
+        const isW = mode === 'weight';
+        document.getElementById('form-add-weight').classList.toggle('hidden', !isW);
+        document.getElementById('form-add-meas').classList.toggle('hidden', isW);
+
+        const btnW = document.getElementById('modal-tab-weight');
+        const btnM = document.getElementById('modal-tab-meas');
+        btnW.className = `py-2 rounded-lg text-xs font-semibold transition ${isW ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'}`;
+        btnM.className = `py-2 rounded-lg text-xs font-semibold transition ${!isW ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400'}`;
+      }
+
+      /** Copy clean text summary using iframe-safe execCommand fallback */
+      function copyProgressSummary() {
+        const fW = state.weights[0];
+        const lW = state.weights[state.weights.length - 1];
+        const diffW = lW.weight - fW.weight;
+        const fM = state.measurements[0];
+        const lM = state.measurements[state.measurements.length - 1];
+
+        const lines = [
+          `Shantanu Joglekar — Progress Summary (${fmtDateShort(fW.date)} to ${fmtDateShort(lW.date)})`,
+          `Weight: ${fmtW(fW.weight)} → ${fmtW(lW.weight)} ${wUnit()} (${fmtSigned(state.unit === 'metric' ? diffW : diffW * KG_TO_LBS)} ${wUnit()})`,
+          `Chest: ${fmtL(fM.chest)} → ${fmtL(lM.chest)} ${lUnit()}`,
+          `Waist: ${fmtL(fM.waist)} → ${fmtL(lM.waist)} ${lUnit()}`,
+          `Hips: ${fmtL(fM.hips)} → ${fmtL(lM.hips)} ${lUnit()}`,
+          `R/L Arm: ${fmtL(lM.rArm)} / ${fmtL(lM.lArm)} ${lUnit()}`,
+          `R/L Leg: ${fmtL(lM.rLeg)} / ${fmtL(lM.lLeg)} ${lUnit()}`
+        ].join('\n');
+
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = lines;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Progress summary copied!');
+        } catch (err) {
+          console.error('Copy failed:', err);
+          showToast('Unable to copy summary');
+        }
+      }
+
+      // =========================================================================
+      // 10. EVENT BINDINGS & INITIALIZATION
+      // =========================================================================
+      function bindEvents() {
+        // Navigation tabs (both mobile & desktop)
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+        });
+
+        document.getElementById('btn-goto-measurements').addEventListener('click', () => setActiveTab('measurements'));
+
+        // Unit toggle
+        document.getElementById('btn-unit-toggle').addEventListener('click', (e) => {
+          state.unit = state.unit === 'metric' ? 'imperial' : 'metric';
+          e.currentTarget.textContent = state.unit === 'metric' ? 'kg / cm' : 'lbs / in';
+          renderAll();
+          showToast(`Switched to ${state.unit === 'metric' ? 'Metric (kg / cm)' : 'Imperial (lbs / in)'}`);
+        });
+
+        // Theme toggle
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          document.documentElement.classList.toggle('dark');
+          const dark = document.documentElement.classList.contains('dark');
+          try { localStorage.setItem('sj_theme', dark ? 'dark' : 'light'); } catch (_) {}
+          requestAnimationFrame(() => {
+            if (state.activeTab === 'overview') renderWeightChart();
+            if (state.activeTab === 'measurements') renderMeasurementsChart();
+          });
+        });
+
+        // Share summary
+        document.getElementById('btn-share-summary').addEventListener('click', copyProgressSummary);
+
+        // Weight range pills
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.weightRange = btn.dataset.range;
+            styleFilterButtons();
+            renderWeightChart();
+          });
+        });
+
+        // Measurement group pills
+        document.querySelectorAll('.mgroup-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.measGroup = btn.dataset.group;
+            styleFilterButtons();
+            renderMeasurementsChart();
+          });
+        });
+
+        // Month filter pills
+        document.querySelectorAll('.month-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.monthFilter = btn.dataset.month;
+            styleFilterButtons();
+            renderDailyLog();
+          });
+        });
+
+        // Comparison selects
+        document.getElementById('compare-from').addEventListener('change', (e) => {
+          state.compareFromIdx = Number(e.target.value);
+          renderComparisonSection();
+        });
+        document.getElementById('compare-to').addEventListener('change', (e) => {
+          state.compareToIdx = Number(e.target.value);
+          renderComparisonSection();
+        });
+
+        // Entry Modal Controls
+        document.getElementById('btn-open-modal-top').addEventListener('click', () => openEntryModal('weight'));
+        document.getElementById('btn-open-modal-fab').addEventListener('click', () => openEntryModal('weight'));
+        document.getElementById('btn-close-modal').addEventListener('click', closeEntryModal);
+        document.getElementById('entry-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'entry-modal') closeEntryModal();
+        });
+        document.getElementById('modal-tab-weight').addEventListener('click', () => setModalMode('weight'));
+        document.getElementById('modal-tab-meas').addEventListener('click', () => setModalMode('meas'));
+
+        // Save Daily Weight Form
+        document.getElementById('form-add-weight').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const date = document.getElementById('input-w-date').value;
+          const weight = parseFloat(document.getElementById('input-w-val').value);
+          if (!date || Number.isNaN(weight)) return;
+
+          const existing = state.weights.findIndex(w => w.date === date);
+          if (existing >= 0) {
+            state.weights[existing].weight = weight;
+          } else {
+            state.weights.push({ date, weight });
+          }
+          sortDatasets();
+          saveData();
+          closeEntryModal();
+          renderAll();
+          showToast(`Saved weight for ${fmtDateShort(date)}`);
+        });
+
+        // Save Measurements Form
+        document.getElementById('form-add-meas').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const date = document.getElementById('input-m-date').value;
+          const entry = {
+            date,
+            chest: parseFloat(document.getElementById('input-m-chest').value),
+            waist: parseFloat(document.getElementById('input-m-waist').value),
+            hips: parseFloat(document.getElementById('input-m-hips').value),
+            rArm: parseFloat(document.getElementById('input-m-rArm').value),
+            lArm: parseFloat(document.getElementById('input-m-lArm').value),
+            rLeg: parseFloat(document.getElementById('input-m-rLeg').value),
+            lLeg: parseFloat(document.getElementById('input-m-lLeg').value)
+          };
+          if (!date || Object.values(entry).some(v => typeof v === 'number' && Number.isNaN(v))) return;
+
+          const existing = state.measurements.findIndex(m => m.date === date);
+          if (existing >= 0) {
+            state.measurements[existing] = entry;
+          } else {
+            state.measurements.push(entry);
+          }
+          sortDatasets();
+          state.compareToIdx = state.measurements.length - 1;
+          saveData();
+          closeEntryModal();
+          renderAll();
+          showToast(`Saved check-in for ${fmtDateShort(date)}`);
+        });
+
+        // Reset Confirmation Modal
+        const resetModal = document.getElementById('reset-modal');
+        document.getElementById('btn-reset-data').addEventListener('click', () => {
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        });
+        document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        });
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          resetToBaseline(true);
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          renderAll();
+          showToast('Restored PDF baseline data');
+        });
+
+        // Responsive chart redraw on orientation change or window resize
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            if (state.activeTab === 'overview') renderWeightChart();
+            if (state.activeTab === 'measurements') renderMeasurementsChart();
+          }, 120);
+        });
+      }
+
+      // Initialize app after DOM loads
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          const savedTheme = localStorage.getItem('sj_theme');
+          if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (_) {}
+
+        loadData();
+        bindEvents();
+        setActiveTab('overview');
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
