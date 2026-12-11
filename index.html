@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Shantanu Joglekar — Health, Fitness & Biomarker Analytics (Oct–Dec 2026)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    /* Custom scrollbar & print styling */
+    body { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-panel { display: none; animation: fadeIn 0.22s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased pb-24 md:pb-12 transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden items-center gap-2 bg-slate-900 dark:bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all">
+    <svg class="w-4 h-4 text-emerald-400 dark:text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <!-- Day Detail Modal / Bottom Sheet -->
+  <div id="day-modal" class="fixed inset-0 z-50 hidden items-end md:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 md:p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 w-full md:max-w-lg rounded-t-3xl md:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 md:p-6 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span id="modal-date-badge" class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Daily Log</span>
+          <h3 id="modal-title" class="text-xl font-bold text-slate-900 dark:text-white">Date</h3>
+        </div>
+        <button onclick="closeDayModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Top Navigation (Desktop & Mobile Header) -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Profile -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shrink-0">
+          SJ
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">Shantanu Joglekar</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">68-Day Analytics • Oct 5 – Dec 11, 2026</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl" id="desktop-nav">
+        <button data-tab="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Overview</button>
+        <button data-tab="diet" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Weight & Diet</button>
+        <button data-tab="bia" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Tanita BIA</button>
+        <button data-tab="workouts" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Workouts</button>
+        <button data-tab="labs" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Blood Labs</button>
+        <button data-tab="tools" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Tools</button>
+      </nav>
+
+      <!-- Theme Toggle -->
+      <button id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors shrink-0" aria-label="Toggle dark mode">
+        <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-panel active space-y-6">
+      <!-- Profile Strip -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">Male • 35 yrs • 175 cm</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">Vegetarian</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">CPAP Nightly</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">Dust Allergy (Nov+)</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">No Creatine / No Supps</span>
+            </div>
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Goal: <strong class="text-slate-900 dark:text-white">80.0 kg</strong> (Start: 136.5 kg → Current: 127.3 kg • <span class="text-emerald-600 dark:text-emerald-400 font-semibold">16.3% of total journey complete</span>)
+            </p>
+          </div>
+          <div class="w-full sm:w-56">
+            <div class="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              <span>136.5 kg</span>
+              <span class="text-emerald-600 dark:text-emerald-400">127.3 kg (-9.2)</span>
+              <span>80 kg</span>
+            </div>
+            <div class="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full" style="width: 16.3%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Critical Alerts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Medical Alert -->
+        <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/70 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-start gap-3">
+            <div class="p-2 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div class="space-y-1.5">
+              <h2 class="text-sm font-bold text-rose-900 dark:text-rose-200">Medical Priority: Vegetarian B12 Deficiency & High Homocysteine</h2>
+              <p class="text-xs sm:text-sm text-rose-800/90 dark:text-rose-300/90 leading-relaxed">
+                Nov 18 labs show <strong>Vitamin B12 at 186.0 pg/mL</strong> (ref 211–911) driving <strong>Homocysteine to 43.04 µmol/L</strong> (ref ≤14.9, ~2.9× upper limit), plus <strong>Total IgE 440.4 IU/mL</strong> (dust allergy). Easily treatable—share with your physician promptly.
+              </p>
+              <button onclick="switchTab('labs')" class="inline-flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300 hover:underline pt-1">
+                Inspect Blood Labs & Doctor Summary →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- False Plateau Alert -->
+        <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-start gap-3">
+            <div class="p-2 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-400 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="space-y-1.5">
+              <h2 class="text-sm font-bold text-amber-900 dark:text-amber-200">December "False Plateau" — Do NOT Cut to 1,500 kcal</h2>
+              <p class="text-xs sm:text-sm text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
+                The Dec sheet started on a local trough (127.4 kg Nov 30) and ended on a 1-day water bounce (128.1 kg Dec 9), immediately flushed on <strong>Dec 10 (127.1 kg) & Dec 11 (127.3 kg)</strong> while waist dropped <strong>-2 cm</strong> and hips <strong>-3 cm</strong>. Hold <strong>1,800–2,000 kcal/day</strong>.
+              </p>
+              <button onclick="switchTab('tools')" class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 dark:text-amber-300 hover:underline pt-1">
+                Open Goal ETA & Calorie Simulator →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Headline KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Scale Loss (67d)</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">-9.2 kg</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">136.5 → 127.3 kg (Low: 126.9)</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">7-Day Rolling Pace</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">-0.88 <span class="text-base font-bold">kg/wk</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">135.06 → 127.40 kg (-7.66 kg)</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Tanita Recomp (61d)</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">-7.0 <span class="text-base font-bold">Fat</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">+0.5 kg Muscle • Phase Angle +0.3°</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Implied TDEE / Intake</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">~2,850 <span class="text-base font-bold">kcal</span></p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">MFP 1,852 • AC8 1,921 kcal/day</p>
+        </div>
+      </div>
+
+      <!-- Overview Main Chart: Weight + 7-Day Rolling Avg -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold">68-Day Weight Trajectory & Rolling Average</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Home morning scale (fasted, naked) with Tanita BIA scan markers & alcohol days</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-medium">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> 7d Avg</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> BIA Scan</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Alcohol</span>
+          </div>
+        </div>
+        <div class="relative h-64 sm:h-80 w-full">
+          <canvas id="chart-overview-weight"></canvas>
+        </div>
+      </div>
+
+      <!-- Circumference Recomp Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h3 class="text-base font-bold mb-1">Body Measurements (Wk 1 → Wk 10)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Major trunk/hip/thigh fat loss with near-total arm preservation (WHtR: 0.817 → 0.783)</p>
+          <div class="relative h-60 w-full">
+            <canvas id="chart-measurements-bar"></canvas>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h3 class="text-base font-bold mb-1">Core Circumference Trajectory (cm)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Weekly tape measurements (Oct 5 – Dec 7, 2026)</p>
+          <div class="relative h-60 w-full">
+            <canvas id="chart-measurements-line"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WEIGHT & DIET ==================== -->
+    <section id="tab-diet" class="tab-panel space-y-6">
+      <!-- Weekly Rhythm & Protein Anchor Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h3 class="text-base font-bold mb-1">Weekly Rhythm: "Wednesday Drop" vs Fri–Sun Creep</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Wednesdays average 1,574 kcal & -0.52 kg next-day drop; Fri–Sun run +350–450 kcal higher</p>
+          <div class="relative h-64 w-full">
+            <canvas id="chart-weekday-rhythm"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold mb-1">Protein Anchor Dependence (67 Logged Days)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Mean: 96.6g MFP / 98.3g AC8 • Hit ≥120g on only 20.9% (14/67) of days</p>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>With Whey (37 days)</span>
+                  <span class="text-emerald-600 dark:text-emerald-400">114.8 g/day (1,892 kcal)</span>
+                </div>
+                <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 88%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>No Whey + Soya Chunks (7 days)</span>
+                  <span class="text-indigo-600 dark:text-indigo-400">105.9 g/day</span>
+                </div>
+                <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-500 rounded-full" style="width: 81%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>No Whey + No Soya (23 days)</span>
+                  <span class="text-rose-600 dark:text-rose-400">64.6 g/day (~1,800 kcal)</span>
+                </div>
+                <div class="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full" style="width: 49%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
+              <span class="text-slate-500 dark:text-slate-400 block">Alcohol Days (9d)</span>
+              <strong class="text-sm text-amber-600 dark:text-amber-400">2,226 kcal • +0.07 kg Δ</strong>
+              <span class="block text-[11px] text-slate-500">vs -0.17 kg on sober days</span>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
+              <span class="text-slate-500 dark:text-slate-400 block">Daily Scale Drivers (r)</span>
+              <strong class="text-sm text-slate-800 dark:text-slate-200">Kcal +0.36 • Na +0.22</strong>
+              <span class="block text-[11px] text-emerald-600 dark:text-emerald-400">Workout -0.23 (drops scale)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calories & Protein Timeline Chart -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h3 class="text-base font-bold mb-1">Daily Calories vs Protein (MFP Log)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Notice the Week 9 protein crash (Nov 30 – Dec 6: 60.9g/day avg) coinciding with gym fatigue</p>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="chart-diet-timeline"></canvas>
+        </div>
+      </div>
+
+      <!-- Data Quality Audit Note -->
+      <div class="bg-slate-100 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+        <p><strong class="text-slate-900 dark:text-white">Logging Audit Notes:</strong> 9 days had AC8 vs MFP entry mismatches beyond your ≤100 kcal buffer (filter by <em>AC8 Mismatches</em> below to inspect). Also, two user-submitted MFP items (<em>Generic paratha</em> 300–500g fat; <em>Tomato Bharta</em> 186g fat) corrupted fat totals on 4 days—harmless for calorie/protein tracking, but worth swapping if auditing saturated fat for LDL.</p>
+      </div>
+
+      <!-- Feature 2: Interactive 68-Day Explorer -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold">68-Day Interactive Explorer</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tap any row to inspect full macros, next-day weight delta, anchors & notes</p>
+          </div>
+          <span id="explorer-count" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 self-start sm:self-auto">68 days</span>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap gap-2 mb-4" id="day-filters">
+          <button data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white">All (68)</button>
+          <button data-filter="workout" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Workouts (29)</button>
+          <button data-filter="alcohol" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Alcohol (9)</button>
+          <button data-filter="low_protein" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Low Protein &lt;80g</button>
+          <button data-filter="high_sodium" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">High Sodium &gt;2500mg</button>
+          <button data-filter="mismatch" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">AC8 Mismatches (9)</button>
+        </div>
+
+        <!-- Scrollable Table -->
+        <div class="overflow-x-auto -mx-4 sm:mx-0">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[540px]">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Weight</th>
+                <th class="py-2.5 px-3">MFP kcal</th>
+                <th class="py-2.5 px-3">Protein</th>
+                <th class="py-2.5 px-3">Sodium</th>
+                <th class="py-2.5 px-3">Tags</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TANITA BIA ==================== -->
+    <section id="tab-bia" class="tab-panel space-y-6">
+      <!-- Executive vs Raw Forensics Toggle -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Tanita MC-780 Bio-Impedance Forensics</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Height: 175.0 cm • PT 0.5 kg tare • Fasted pre-workout • Home scale match within ±0.1–0.2 kg</p>
+          </div>
+          <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start">
+            <button id="btn-bia-exec" onclick="setBiaMode('exec')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300">Executive View</button>
+            <button id="btn-bia-raw" onclick="setBiaMode('raw')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400">Raw Electrical Forensics</button>
+          </div>
+        </div>
+
+        <!-- Nov 11 Spike Storyteller Banner -->
+        <div class="mt-4 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 rounded-xl p-3.5 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200 leading-relaxed">
+          <strong>Why Nov 11 Looked "Terrible" (Fluid-Shift Artifact):</strong> On <strong>Nov 9</strong>, you lifted, ate 2,415 kcal + 2,309 mg sodium, and drank 4 fl oz Bacardi Limon Rum—triggering a <strong>+1.3 kg 48h water spike</strong> (129.7 → 131.0 kg on Nov 11) overlapping with your dust allergy onset. Extracellular water jumped (<strong>ECW/TBW 43.5%</strong>, 5kHz Resistance dropped -23.8 Ω), causing Tanita's algorithm to misread trunk water as -3.2 kg muscle loss. By <strong>Dec 11</strong>, fluid normalized (ECW/TBW 42.2%) and raw <strong>Phase Angle rose to 5.8° (+0.3°)</strong> across every limb.
+        </div>
+      </div>
+
+      <!-- Executive Mode Panels -->
+      <div id="bia-exec-view" class="space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <h3 class="text-base font-bold mb-1">Fat Mass vs Muscle Mass (kg)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Net Oct 11 → Dec 11: -7.0 kg Fat Mass, +0.5 kg Muscle Mass, Visceral Fat 31 → 28</p>
+            <div class="relative h-64 w-full">
+              <canvas id="chart-bia-comp"></canvas>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <h3 class="text-base font-bold mb-1">Segmental Fat Mass (kg): Oct vs Dec</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Trunk fat dropped -5.3 kg (45.9 → 40.6 kg); every limb reduced fat while holding muscle</p>
+            <div class="relative h-64 w-full">
+              <canvas id="chart-bia-segmental"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raw Electrical Forensics Mode Panels -->
+      <div id="bia-raw-view" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <h3 class="text-base font-bold mb-1">ECW/TBW Ratio (%) vs Phase Angle (°)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Phase Angle does not rely on body-fat equations: +0.3° proves genuine cellular improvement</p>
+            <div class="relative h-64 w-full">
+              <canvas id="chart-bia-raw"></canvas>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+            <h3 class="text-base font-bold mb-3">Raw Multi-Frequency Impedance (H-L, Ω)</h3>
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                  <th class="py-2">Metric</th>
+                  <th class="py-2">Oct 11</th>
+                  <th class="py-2 text-amber-600 dark:text-amber-400">Nov 11 (Spike)</th>
+                  <th class="py-2 text-emerald-600 dark:text-emerald-400">Dec 11</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr><td class="py-2 font-medium">5 kHz Resistance (ECW)</td><td>536.6 Ω</td><td class="text-amber-600 font-semibold">512.8 Ω ↓</td><td class="text-emerald-600 font-semibold">555.3 Ω ↑</td></tr>
+                <tr><td class="py-2 font-medium">50 kHz Resistance</td><td>476.6 Ω</td><td>465.9 Ω</td><td>487.9 Ω</td></tr>
+                <tr><td class="py-2 font-medium">250 kHz Resistance (TBW)</td><td>430.3 Ω</td><td>429.0 Ω</td><td>439.7 Ω</td></tr>
+                <tr><td class="py-2 font-medium">50 kHz Reactance (Xc)</td><td>46.2 Ω</td><td class="text-amber-600 font-semibold">44.2 Ω ↓</td><td class="text-emerald-600 font-semibold">49.2 Ω ↑</td></tr>
+                <tr><td class="py-2 font-medium">Phase Angle (H-L)</td><td>5.5°</td><td>5.4°</td><td class="text-emerald-600 font-bold">5.8° (+0.3°)</td></tr>
+                <tr><td class="py-2 font-medium">Limb Phase (RL/LL/RH/LH)</td><td>5.6 / 5.4 / 5.5 / 5.6°</td><td>5.4 / 5.2 / 5.4 / 5.5°</td><td class="text-emerald-600 font-semibold">5.8 / 5.5 / 5.8 / 6.0°</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 3-Scan Comparison Table -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold">Complete 3-Scan Tanita Comparison</h3>
+          <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Ignore Tanita's "Desirable Muscle (96.7–111.9 kg)" — scales off 127 kg weight, not 175 cm height</span>
+        </div>
+        <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[520px]">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase text-slate-500">
+              <th class="py-2.5 px-2">Metric</th>
+              <th class="py-2.5 px-2">Oct 11 (11:25)</th>
+              <th class="py-2.5 px-2">Nov 11 (10:41)</th>
+              <th class="py-2.5 px-2">Dec 11 (10:45)</th>
+              <th class="py-2.5 px-2">Net (Oct→Dec)</th>
+            </tr>
+          </thead>
+          <tbody id="bia-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: WORKOUTS ==================== -->
+    <section id="tab-workouts" class="tab-panel space-y-6">
+      <!-- Phase Comparison Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Phase 1 (Oct)</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">12 sessions • 198 sets</span>
+          </div>
+          <p class="text-2xl font-extrabold">2.01 <span class="text-xs font-medium text-slate-500">Mean RIR</span></p>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+            <li>• 76.8% sets in 0–2 RIR zone</li>
+            <li>• <strong class="text-rose-600 dark:text-rose-400">4 back-to-back clusters</strong> (incl. Oct 19–21 3-day streak)</li>
+            <li>• 5 skipped exercises • <strong>10 pain notes</strong> (7 tennis elbow)</li>
+          </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border-2 border-emerald-500/50 dark:border-emerald-500/40 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Phase 2 (Nov) — Peak</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">12 sessions • 198 sets</span>
+          </div>
+          <p class="text-2xl font-extrabold">1.33 <span class="text-xs font-medium text-slate-500">Mean RIR</span></p>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+            <li>• <strong>87.4%</strong> sets in productive 0–2 RIR zone</li>
+            <li>• <strong class="text-emerald-600 dark:text-emerald-400">ZERO back-to-back days</strong> (48–96h rest)</li>
+            <li>• 0 skipped • Only <strong>3 pain notes</strong> (2 mild elbow, 1 L-knee @F)</li>
+          </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">December (5 Sessions)</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">5 sessions • 90 sets</span>
+          </div>
+          <p class="text-2xl font-extrabold">1.93 <span class="text-xs font-medium text-slate-500">Mean RIR</span></p>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+            <li>• 70.0% sets in 0–2 RIR • 0 skipped</li>
+            <li>• 1 back-to-back (Dec 6–7) + Wk 9 protein crash (60.9g/d)</li>
+            <li>• 5 fatigue/elbow notes → <strong class="text-emerald-600 dark:text-emerald-400">0 pain on Dec 9</strong> after whey resumed</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Strength Progression Chart -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h3 class="text-base font-bold mb-1">Estimated 1RM Strength Gains (Phase 1 Start → Peak)</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Plus Hack Squat progression from 0 kg sled × 10 → 50 kg × 10 × 3 (Nov)</p>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="chart-strength"></canvas>
+        </div>
+      </div>
+
+      <!-- Joint Guardrails -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <h4 class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">Left Knee (Meniscus History)</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Only 1 flare-up across 29 sessions—on Hack Squat pushed to failure (30 kg × 6 @ F). Capping sets at <strong>1–2 RIR</strong> let you progress pain-free to 50 kg × 10 × 3. Never take knee-flexion compounds to 0 RIR.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <h4 class="text-sm font-bold text-amber-600 dark:text-amber-400 mb-1.5">Tennis Elbow & Shoulders</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Keep a <strong>minimum 48h gap</strong> between full-body sessions. On Pec Dec ("bicep fatigue" notes), keep a slight elbow bend and pin shoulder blades back to offload the distal bicep/brachioradialis tendon.</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <h4 class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-1.5">Lower Back & Recovery</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Swapping Leg Press (pelvic tilt at bottom) for controlled-depth Hack Squat + Leg Extension eliminated lumbar symptoms completely. Keep protein ≥120g/day to prevent Dec 2–6 style fatigue.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: BLOOD LABS ==================== -->
+    <section id="tab-labs" class="tab-panel space-y-6">
+      <!-- Lab Header & Doctor Summary Generator -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Nov 18, 2026 • 08:06 AM</span>
+            <h2 class="text-lg font-bold">Comprehensive Blood & Urine Report</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">11-hour dry fast (no water) • Pre-workout • ~48h post Nov 16 session • Active dust allergy</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="copyDoctorSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              Copy Summary for Doctor
+            </button>
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="mt-4 flex flex-col sm:flex-row gap-2.5 no-print">
+          <input id="lab-search" type="text" placeholder="Search biomarker (e.g., B12, Homocysteine, LDL, HbA1c)..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex flex-wrap gap-1.5" id="lab-filters">
+            <button data-lab-filter="all" class="lab-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">All</button>
+            <button data-lab-filter="action" class="lab-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">Action / High / Low</button>
+            <button data-lab-filter="borderline" class="lab-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">Borderline</button>
+            <button data-lab-filter="optimal" class="lab-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Optimal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab Results Cards/Table -->
+      <div id="lab-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 6: TOOLS & ACTION PLAN ==================== -->
+    <section id="tab-tools" class="tab-panel space-y-6">
+      <!-- Feature 1: Goal Weight ETA & Calorie Deficit Simulator -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Goal Weight ETA & Calorie Deficit Simulator</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Calibrated to your verified TDEE (~2,820 kcal/day) & Dec 11 weight (127.3 kg)</p>
+          </div>
+          <span id="sim-pace-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">-0.84 kg / week</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>Daily Calorie Intake</span>
+              <span id="sim-kcal-val" class="text-indigo-600 dark:text-indigo-400 font-bold">1,900 kcal</span>
+            </div>
+            <input id="sim-kcal" type="range" min="1500" max="2400" step="50" value="1900" class="w-full accent-indigo-600 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>1,500 (Too Low)</span><span>1,900 (Sweet Spot)</span><span>2,400</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>Extra Daily Walking / Activity Burn</span>
+              <span id="sim-burn-val" class="text-emerald-600 dark:text-emerald-400 font-bold">+0 kcal</span>
+            </div>
+            <input id="sim-burn" type="range" min="0" max="400" step="50" value="0" class="w-full accent-emerald-600 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>+0 kcal (Current)</span><span>+200 kcal (~4k steps)</span><span>+400 kcal</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="sim-warning" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 font-medium">
+          ⚠️ Below 1,650 kcal/day risks muscle loss, low protein, and gym fatigue (as seen in Week 9). Keep intake in the 1,800–2,000 kcal sweet spot.
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="sim-milestones"></div>
+      </div>
+
+      <!-- Feature 4: Interactive Vegetarian Protein Anchor Meal Builder -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Vegetarian Protein Anchor Meal Builder</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tap your real staples to build a 1,800–2,000 kcal day hitting ≥125–135g protein</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="loadOptimalMealPreset()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">Load Optimal Day</button>
+            <button onclick="resetMealBuilder()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors">Reset</button>
+          </div>
+        </div>
+
+        <!-- Live Gauges -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Calories (Target: 1,800–2,000)</span>
+              <span id="mb-kcal-text">0 kcal</span>
+            </div>
+            <div class="h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="mb-kcal-bar" class="h-full bg-indigo-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>Protein (Target: ≥125–135g)</span>
+              <span id="mb-prot-text">0 g</span>
+            </div>
+            <div class="h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="mb-prot-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Food Staples Grid -->
+        <div id="meal-builder-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Feature 6: Interactive Action Plan Checklist -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Prioritized Action Plan Checklist</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Progress is automatically saved in your browser</p>
+          </div>
+          <span id="checklist-progress" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">0 / 8 Done</span>
+        </div>
+        <div id="checklist-container" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Tab Bar (Mobile Only) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 grid grid-cols-6 gap-0.5 no-print" id="mobile-nav">
+    <button data-tab="overview" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Overview
+    </button>
+    <button data-tab="diet" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Diet
+    </button>
+    <button data-tab="bia" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      BIA
+    </button>
+    <button data-tab="workouts" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+      Lift
+    </button>
+    <button data-tab="labs" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+      Labs
+    </button>
+    <button data-tab="tools" class="mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+      Tools
+    </button>
+  </nav>
+
+  <!-- ==================== EMBEDDED DATA & LOGIC ==================== -->
+  <script>
+    // 1. ALL 68 VERIFIED DAILY RECORDS
+    // [date, weight_kg, ac8_kcal, mfp_kcal, mfp_protein, mfp_carbs, mfp_sodium, mfp_fiber, steps, is_workout, has_alcohol, whey_scoops, soya_g]
+    const DAILY_RAW = [
+      ["2026-10-05", 136.5, 2434, 2434, 59, 397, 3694, 44, 6000, 0, 0, 0, 0],
+      ["2026-10-06", 136.0, 1135, 1135, 11, 81, 261, 7, 4000, 0, 0, 0, 0],
+      ["2026-10-07", 134.9, 1079, 979, 38, 121, 403, 35, 4000, 1, 0, 0, 0],
+      ["2026-10-08", 134.4, 2071, 2071, 108, 255, 3724, 47, 6000, 0, 0, 2.0, 0],
+      ["2026-10-09", 135.0, 1815, 1816, 57, 177, 808, 19, 4000, 0, 1, 0, 0],
+      ["2026-10-10", 134.7, 1737, 1537, 98, 281, 956, 13, 4000, 1, 0, 2.0, 0],
+      ["2026-10-11", 133.9, 2119, 2119, 114, 362, 3905, 21, 6000, 1, 0, 2.0, 0],
+      ["2026-10-12", 134.2, 1732, 1732, 116, 173, 927, 24, 4000, 0, 0, 3.0, 0],
+      ["2026-10-13", 133.9, 1644, 1645, 75, 247, 423, 17, 6000, 1, 0, 2.0, 0],
+      ["2026-10-14", 133.6, 1326, 1326, 92, 94, 1118, 29, 6000, 0, 0, 2.0, 0],
+      ["2026-10-15", 132.6, 1544, 1344, 99, 80, 1837, 26, 6000, 1, 0, 2.0, 0],
+      ["2026-10-16", 133.0, 1961, 1961, 113, 221, 886, 12, 6000, 1, 0, 2.0, 0],
+      ["2026-10-17", 133.5, 1869, 1869, 110, 296, 1051, 26, 6000, 0, 0, 2.0, 0],
+      ["2026-10-18", 133.1, 2596, 2597, 89, 232, 1920, 23, 6000, 0, 0, 0, 0],
+      ["2026-10-19", 133.8, 1776, 1776, 101, 170, 1949, 34, 4000, 1, 0, 2.0, 0],
+      ["2026-10-20", 134.1, 1926, 1526, 60, 246, 1650, 48, 4000, 1, 0, 0, 0],
+      ["2026-10-21", 133.4, 1424, 1424, 111, 95, 2750, 11, 6000, 1, 0, 2.0, 0],
+      ["2026-10-22", 133.0, 1915, 1916, 81, 207, 3375, 50, 6000, 0, 0, 0, 0],
+      ["2026-10-23", 133.3, 1444, 1344, 90, 233, 1019, 13, 4000, 1, 0, 2.0, 0],
+      ["2026-10-24", 132.5, 2678, 2379, 77, 254, 1743, 38, 4000, 0, 1, 0, 0],
+      ["2026-10-25", 132.9, 1587, 1588, 56, 250, 2564, 23, 4000, 0, 0, 0, 0],
+      ["2026-10-26", 132.9, 2176, 2176, 114, 277, 2601, 30, 4000, 1, 1, 2.0, 0],
+      ["2026-10-27", 132.4, 1693, 1695, 96, 180, 1483, 53, 4000, 0, 0, 2.0, 0],
+      ["2026-10-28", 131.6, 1924, 1925, 137, 182, 1445, 26, 6000, 1, 0, 2.0, 50],
+      ["2026-10-29", 131.6, 1750, 1660, 100, 242, 2383, 32, 6000, 0, 0, 2.0, 0],
+      ["2026-10-30", 132.1, 2065, 2066, 130, 233, 1325, 20, 4000, 0, 0, 2.2, 0],
+      ["2026-10-31", 132.1, 1902, 1902, 71, 245, 4706, 19, 4000, 0, 0, 0, 0],
+      ["2026-11-01", 132.5, 2559, 2558, 119, 283, 4703, 14, 4000, 1, 0, 2.0, 0],
+      ["2026-11-02", 131.8, 1228, 1230, 72, 184, 150, 38, 6000, 0, 0, 0, 50],
+      ["2026-11-03", 131.8, 1709, 1710, 101, 158, 2204, 15, 4000, 0, 0, 2.0, 0],
+      ["2026-11-04", 130.5, 1886, 1783, 122, 234, 1210, 43, 6000, 0, 1, 2.0, 50],
+      ["2026-11-05", 130.9, 1800, 1720, 109, 200, 822, 9, 4000, 1, 0, 2.0, 50],
+      ["2026-11-06", 130.5, 2124, 2023, 78, 259, 1451, 25, 6000, 0, 0, 0, 0],
+      ["2026-11-07", 130.5, 2189, 1940, 136, 170, 1239, 21, 6000, 1, 0, 2.0, 0],
+      ["2026-11-08", 130.2, 2496, 2496, 147, 179, 671, 4, 6000, 0, 0, 2.0, 0],
+      ["2026-11-09", 129.7, 2414, 2415, 111, 213, 2309, 16, 6000, 1, 1, 2.0, 0],
+      ["2026-11-10", 130.6, 1826, 1787, 124, 260, 1678, 26, 6000, 0, 0, 2.0, 40],
+      ["2026-11-11", 131.0, 1811, 1761, 125, 195, 1110, 17, 6000, 1, 0, 2.0, 0],
+      ["2026-11-12", 130.5, 2204, 2205, 136, 191, 3428, 24, 6000, 0, 0, 2.0, 20],
+      ["2026-11-13", 130.5, 2665, 2667, 116, 283, 2217, 40, 2000, 1, 1, 2.0, 0],
+      ["2026-11-14", 130.8, 1991, 1944, 114, 218, 1071, 14, 6000, 0, 0, 2.0, 0],
+      ["2026-11-15", 130.8, 1967, 1867, 132, 114, 2959, 23, 4000, 0, 0, 2.0, 0],
+      ["2026-11-16", 130.5, 1940, 1839, 99, 153, 981, 17, 6000, 1, 0, 2.0, 0],
+      ["2026-11-17", 130.1, 1833, 1782, 139, 139, 4942, 24, 6000, 0, 0, 2.0, 0],
+      ["2026-11-18", 130.3, 1899, 1799, 103, 159, 1470, 42, 4000, 1, 0, 2.0, 0],
+      ["2026-11-19", 129.5, 1370, 1270, 72, 125, 1213, 33, 6000, 0, 0, 0, 0],
+      ["2026-11-20", 129.6, 2749, 2849, 105, 254, 2144, 36, 6000, 1, 1, 0, 0],
+      ["2026-11-21", 129.2, 2549, 2550, 56, 305, 3898, 41, 6000, 0, 0, 0, 0],
+      ["2026-11-22", 129.3, 1975, 1876, 71, 224, 2535, 21, 6000, 0, 0, 0, 0],
+      ["2026-11-23", 129.1, 2050, 1990, 103, 234, 590, 39, 6000, 1, 0, 0, 40],
+      ["2026-11-24", 129.2, 2100, 1934, 119, 231, 933, 52, 6000, 0, 1, 0, 40],
+      ["2026-11-25", 129.4, 1732, 1683, 130, 190, 325, 39, 4000, 1, 0, 0, 100],
+      ["2026-11-26", 128.7, 1796, 1798, 118, 264, 834, 48, 4000, 0, 0, 0, 100],
+      ["2026-11-27", 128.1, 1655, 1586, 118, 168, 459, 27, 4000, 1, 0, 0, 100],
+      ["2026-11-28", 128.1, 1940, 1532, 81, 163, 354, 5, 6000, 0, 0, 0, 50],
+      ["2026-11-29", 127.8, 2061, 1960, 78, 217, 1283, 11, 4000, 0, 0, 0, 0],
+      ["2026-11-30", 127.4, 1281, 1182, 79, 185, 635, 59, 4000, 0, 0, 0, 0],
+      ["2026-12-01", 127.8, 2133, 2033, 68, 173, 2233, 29, 4000, 0, 0, 0, 0],
+      ["2026-12-02", 128.5, 1544, 1445, 52, 190, 2982, 34, 6000, 1, 0, 0, 0],
+      ["2026-12-03", 127.8, 1360, 1260, 69, 154, 483, 29, 6000, 0, 0, 0, 0],
+      ["2026-12-04", 127.5, 2097, 1999, 96, 222, 934, 33, 6000, 1, 0, 0, 0],
+      ["2026-12-05", 127.5, 2229, 2180, 35, 277, 960, 24, 6000, 0, 0, 0, 0],
+      ["2026-12-06", 127.6, 1953, 1416, 27, 184, 1346, 22, 6000, 1, 0, 0, 0],
+      ["2026-12-07", 127.3, 2122, 2022, 120, 219, 2477, 54, 6000, 1, 1, 2.0, 0],
+      ["2026-12-08", 126.9, 2635, 2536, 138, 284, 2034, 68, 6000, 0, 0, 2.0, 0],
+      ["2026-12-09", 128.1, 1617, 1616, 135, 138, 2013, 30, 6000, 1, 0, 2.0, 0],
+      ["2026-12-10", 127.1, null, 1888, 116, 223, 2212, 53, null, 0, 0, 2.0, 0],
+      ["2026-12-11", 127.3, null, null, null, null, null, null, null, 0, 0, 0, 0]
+    ];
+
+    const ALCOHOL_NOTES = {
+      "2026-10-09": "Bira Beer (1 pint)",
+      "2026-10-24": "Whiskey (180 ml)",
+      "2026-10-26": "Kingfisher Ultra (1 pint)",
+      "2026-11-04": "Mojito (1 cocktail)",
+      "2026-11-09": "Bacardi Limon Rum (4 fl oz) — triggered Nov 11 BIA spike",
+      "2026-11-13": "Jameson Irish Whiskey (5.5 shots)",
+      "2026-11-20": "Whiskey (120 ml)",
+      "2026-11-24": "Heineken Silver (3 pints)",
+      "2026-12-07": "Monkey Shoulder Whisky (30 ml)"
+    };
+
+    const MISMATCH_NOTES = {
+      "2026-10-10": "AC8 +200 kcal vs MFP",
+      "2026-10-15": "AC8 +200 kcal vs MFP",
+      "2026-10-20": "AC8 +400 kcal, +20g P vs MFP",
+      "2026-10-24": "AC8 +299 kcal vs MFP",
+      "2026-11-07": "AC8 +249 kcal vs MFP",
+      "2026-11-20": "AC8 -100 kcal vs MFP",
+      "2026-11-24": "AC8 +166 kcal vs MFP",
+      "2026-11-28": "AC8 +408 kcal, +30g P vs MFP",
+      "2026-12-06": "AC8 +537 kcal, +53g P vs MFP"
+    };
+
+    // Enrich daily records with 7-day rolling average & next-day delta
+    const DAILY = DAILY_RAW.map((r, idx) => {
+      const start = Math.max(0, idx - 6);
+      const slice = DAILY_RAW.slice(start, idx + 1);
+      const avg7 = slice.reduce((acc, x) => acc + x[1], 0) / slice.length;
+      const nextDelta = idx < DAILY_RAW.length - 1 ? +(DAILY_RAW[idx + 1][1] - r[1]).toFixed(2) : null;
+      return {
+        date: r[0], weight: r[1], ac8_kcal: r[2], mfp_kcal: r[3],
+        protein: r[4], carbs: r[5], sodium: r[6], fiber: r[7],
+        steps: r[8], workout: r[9] === 1, alcohol: r[10] === 1,
+        whey: r[11], soya: r[12], avg7: +avg7.toFixed(2), nextDelta,
+        alcoholNote: ALCOHOL_NOTES[r[0]] || null,
+        mismatchNote: MISMATCH_NOTES[r[0]] || null
+      };
+    });
+
+    // 2. WEEKLY BODY MEASUREMENTS
+    const MEASUREMENTS = {
+      "Wk 1": { Chest: 137.0, Waist: 143.0, "R arm": 44.0, "L arm": 45.5, "R Leg": 79.5, "L Leg": 82.0, Hips: 144.5 },
+      "Wk 3": { Chest: 134.0, Waist: 141.0, "R arm": 44.0, "L arm": 45.0, "R Leg": 80.0, "L Leg": 81.0, Hips: 139.0 },
+      "Wk 4": { Chest: 132.0, Waist: 140.0, "R arm": 44.0, "L arm": 45.0, "R Leg": 81.0, "L Leg": 80.0, Hips: 136.0 },
+      "Wk 5": { Chest: 131.5, Waist: 140.5, "R arm": 44.5, "L arm": 44.5, "R Leg": 82.0, "L Leg": 82.0, Hips: 133.0 },
+      "Wk 6": { Chest: 131.0, Waist: 139.0, "R arm": 43.0, "L arm": 43.0, "R Leg": 80.0, "L Leg": 79.0, Hips: 134.0 },
+      "Wk 7": { Chest: 132.0, Waist: 139.0, "R arm": 42.0, "L arm": 43.0, "R Leg": 80.0, "L Leg": 80.0, Hips: 129.0 },
+      "Wk 8": { Chest: 130.0, Waist: 139.0, "R arm": 44.5, "L arm": 44.5, "R Leg": 79.0, "L Leg": 80.0, Hips: 132.0 },
+      "Wk 9": { Chest: 130.0, Waist: 139.0, "R arm": 44.5, "L arm": 44.5, "R Leg": 79.0, "L Leg": 80.0, Hips: 132.0 },
+      "Wk 10": { Chest: 129.0, Waist: 137.0, "R arm": 44.0, "L arm": 45.0, "R Leg": 76.0, "L Leg": 77.5, Hips: 129.0 }
+    };
+
+    // 3. TANITA BIA TABLE ROWS
+    const BIA_ROWS = [
+      ["Home Scale (AM, Naked)", "133.9 kg", "131.0 kg", "127.3 kg", "-6.6 kg"],
+      ["Tanita Weight (0.5 kg tare)", "133.7 kg", "131.1 kg", "127.2 kg", "-6.5 kg"],
+      ["Body Fat %", "49.6%", "51.2% ↑", "46.6%", "-3.0%"],
+      ["Fat Mass", "66.3 kg", "67.1 kg", "59.3 kg", "-7.0 kg"],
+      ["Muscle Mass", "63.9 kg", "60.7 kg ↓", "64.4 kg", "+0.5 kg"],
+      ["Fat-Free Mass (FFM)", "67.4 kg", "64.0 kg", "67.9 kg", "+0.5 kg"],
+      ["Bone Mass / Protein", "3.5 / 19.7 kg", "3.3 / 17.3 kg", "3.5 / 20.8 kg", "0.0 / +1.1 kg"],
+      ["BMI / BMR", "43.7 / 2038 kcal", "42.8 / 1933 kcal", "41.5 / 2039 kcal", "-2.2 / +1 kcal"],
+      ["Visceral Fat Rating", "31", "31", "28", "-3"],
+      ["TBW / ICW / ECW", "44.2 / 25.3 / 18.9", "43.4 / 24.5 / 18.9", "43.6 / 25.2 / 18.4", "-0.6 / -0.1 / -0.5"],
+      ["ECW / TBW Ratio", "42.8%", "43.5% ↑", "42.2% ↓", "-0.6% (Better)"],
+      ["Whole-Body Phase Angle", "5.5°", "5.4° ↓", "5.8° ↑", "+0.3° (Better)"],
+      ["Leg Muscle Score", "64", "63", "67", "+3"]
+    ];
+
+    // 4. COMPLETE NOV 18, 2026 BLOOD & URINE LABS
+    const LABS = [
+      { cat: "Vitamins & Homocysteine", name: "Vitamin B12", val: "186.0 pg/mL", ref: "211 – 911", status: "action", note: "LOW — Vegetarian diet + no supplements. Primary driver of high Homocysteine." },
+      { cat: "Vitamins & Homocysteine", name: "Homocysteine", val: "43.04 µmol/L", ref: "≤ 14.9", status: "action", note: "HIGH (~2.9× upper limit) — Driven by low B12. Discuss B12/B-complex therapy with doctor promptly." },
+      { cat: "Vitamins & Homocysteine", name: "Vitamin B9 (Folate)", val: "7.69 ng/mL", ref: "> 5.38", status: "optimal", note: "Normal — confirms B12 (not folate) is the bottleneck." },
+      { cat: "Vitamins & Homocysteine", name: "Vitamin D (25-OH)", val: "45.2 ng/mL", ref: "30 – 100", status: "optimal", note: "Optimal without supplements (up from 39.7 ng/mL in Dec 2025)." },
+
+      { cat: "Allergy & Inflammation", name: "Total IgE", val: "440.4 IU/mL", ref: "0 – 158", status: "action", note: "HIGH (~2.8×) — Directly matches active November dust allergy." },
+      { cat: "Allergy & Inflammation", name: "CRP (Quantitative)", val: "5.20 mg/L", ref: "0 – 3.3", status: "action", note: "HIGH — Multi-factor: visceral adiposity + active dust allergy." },
+      { cat: "Allergy & Inflammation", name: "hs-CRP", val: "4.90 mg/L", ref: "≤ 3.0", status: "action", note: "HIGH — Retest when dust allergy settles; SGOT (23) is calm so not muscle damage." },
+      { cat: "Allergy & Inflammation", name: "ESR", val: "13 mm/hr", ref: "0 – 10", status: "action", note: "Mildly elevated alongside CRP/allergy." },
+      { cat: "Allergy & Inflammation", name: "Rheumatoid Factor", val: "<3.5 IU/mL", ref: "0 – 13.9", status: "optimal", note: "Negative / Optimal." },
+
+      { cat: "Lipids & Cardiac", name: "Total Cholesterol", val: "171 mg/dL", ref: "< 200", status: "optimal", note: "Desirable." },
+      { cat: "Lipids & Cardiac", name: "Triglycerides", val: "108 mg/dL", ref: "< 150", status: "optimal", note: "Optimal metabolic marker." },
+      { cat: "Lipids & Cardiac", name: "HDL Cholesterol", val: "41 mg/dL", ref: "≥ 40", status: "borderline", note: "Just above threshold; regular exercise & fat loss will lift this." },
+      { cat: "Lipids & Cardiac", name: "LDL Cholesterol", val: "108 mg/dL", ref: "< 100", status: "borderline", note: "Mildly above Indian LAI low-risk target (<100)." },
+      { cat: "Lipids & Cardiac", name: "Non-HDL Cholesterol", val: "130 mg/dL", ref: "< 130", status: "borderline", note: "Right on the 130 boundary." },
+      { cat: "Lipids & Cardiac", name: "Lipoprotein (a)", val: "33.03 mg/dL", ref: "< 30", status: "borderline", note: "Mildly elevated (largely genetic) — makes lowering ApoB & Homocysteine valuable." },
+      { cat: "Lipids & Cardiac", name: "Apo B / Apo A1", val: "95 / 112 mg/dL", ref: "<90 / 79–169", status: "borderline", note: "ApoB/A1 Ratio 0.85 is Desirable (0.35–0.98)." },
+
+      { cat: "Diabetes & Metabolic", name: "HbA1c", val: "5.2%", ref: "4.0 – 5.6", status: "optimal", note: "Exceptional insulin sensitivity (eAG 102.5 mg/dL)." },
+      { cat: "Diabetes & Metabolic", name: "Fasting Glucose", val: "78 mg/dL", ref: "70 – 99", status: "optimal", note: "Optimal; reflects lifting, fat loss & effective CPAP." },
+
+      { cat: "Iron & CBC", name: "Serum Iron", val: "63 µg/dL", ref: "65 – 175", status: "borderline", note: "Borderline low (vegetarian diet); TIBC 330, TSAT 19.09% normal." },
+      { cat: "Iron & CBC", name: "Ferritin", val: "48.80 ng/mL", ref: "22 – 322", status: "optimal", note: "Normal (note: acute-phase reactant, may be slightly inflated by CRP 5.2)." },
+      { cat: "Iron & CBC", name: "RDW-CV", val: "15.0%", ref: "11.5 – 14.0", status: "action", note: "HIGH — RBC size variation consistent with low B12 + borderline iron." },
+      { cat: "Iron & CBC", name: "Hemoglobin / HCT", val: "15.2 g/dL / 44.9%", ref: "13–17 / 40–50", status: "optimal", note: "Optimal — strong sign nightly CPAP is preventing hypoxia." },
+      { cat: "Iron & CBC", name: "WBC / Platelets / MCV", val: "6.47 / 231 / 89.6", ref: "4–10 / 150–410 / 83–101", status: "optimal", note: "All normal (Abs Basophils 0.01 minor low, clinically benign)." },
+
+      { cat: "Kidneys & Electrolytes", name: "Serum Creatinine", val: "0.65 mg/dL", ref: "0.7 – 1.3", status: "borderline", note: "Slightly low (benign) — vegetarian diet + no creatine supplement." },
+      { cat: "Kidneys & Electrolytes", name: "eGFR / UACR", val: "126 / 4.4 mg/g", ref: "≥90 / <30", status: "optimal", note: "Kidneys handling high protein effortlessly." },
+      { cat: "Kidneys & Electrolytes", name: "BUN / BUN:Cr Ratio", val: "13 mg/dL / 19.9", ref: "9–23 / 12–20", status: "optimal", note: "High-normal ratio from 11h dry fast without water." },
+      { cat: "Kidneys & Electrolytes", name: "Uric Acid / Electrolytes", val: "6.2 / Na 141 / K 3.93", ref: "3.5–7.2 / 136–145 / 3.5–5.1", status: "optimal", note: "All well within normal range." },
+
+      { cat: "Liver & Pancreas", name: "SGOT (AST) / SGPT (ALT)", val: "23 / 27 U/L", ref: "<34 / 10–49", status: "optimal", note: "Clean liver — no fatty liver enzyme elevation." },
+      { cat: "Liver & Pancreas", name: "GGT / Bilirubin / Albumin", val: "16 / 0.63 / 4.32", ref: "<73 / 0.3–1.2 / 3.2–4.8", status: "optimal", note: "Optimal liver & protein synthesis." },
+      { cat: "Liver & Pancreas", name: "Amylase / Lipase", val: "41 / 37 U/L", ref: "30–118 / 12–53", status: "optimal", note: "Normal pancreatic enzymes." },
+
+      { cat: "Thyroid & Bone", name: "TSH / Free T3 / Free T4", val: "1.02 / 3.53 / 1.40", ref: "0.55–4.78 / 2.3–4.2 / 0.89–1.76", status: "optimal", note: "Optimal thyroid — no metabolic slowdown during deficit." },
+      { cat: "Thyroid & Bone", name: "Calcium / Phosphorus", val: "8.7 / 4.02 mg/dL", ref: "8.7–10.4 / 2.4–5.1", status: "borderline", note: "Calcium right on lower boundary — keep dahi/paneer/milk consistent." },
+
+      { cat: "Urine Routine", name: "Urine Ketones", val: "1+ (Positive)", ref: "Negative", status: "borderline", note: "Benign fasting/fat-loss ketones after 11h dry fast + lower carbs Nov 15–17." },
+      { cat: "Urine Routine", name: "Specific Gravity / pH", val: "1.022 / pH 5.0", ref: "1.000–1.030 / 5–8", status: "optimal", note: "Mild morning dry-fast concentration; Glucose/Protein/Blood Negative." }
+    ];
+
+    // 5. MEAL BUILDER STAPLES
+    const MEAL_STAPLES = [
+      { id: "whey", name: "Gold Whey (1 Scoop)", kcal: 120, prot: 24, tag: "Anchor" },
+      { id: "soya", name: "Soya Chunks (50g dry)", kcal: 172, prot: 26, tag: "Anchor" },
+      { id: "paneer", name: "Milky Mist Low-Fat Paneer (100g)", kcal: 204, prot: 25, tag: "Anchor" },
+      { id: "tofu", name: "Indian Tofu (100g)", kcal: 182, prot: 15, tag: "Anchor" },
+      { id: "moong", name: "Moong Dal Cooked (200g)", kcal: 312, prot: 13, tag: "Staple" },
+      { id: "chana", name: "Kala Chana Boiled (200g)", kcal: 282, prot: 18, tag: "Staple" },
+      { id: "dahi", name: "Amul Masti Dahi (200g)", kcal: 124, prot: 8, tag: "Dairy" },
+      { id: "greek", name: "Epigamia Greek Yogurt (150g)", kcal: 115, prot: 12, tag: "Dairy" },
+      { id: "chapati", name: "2 Medium Chapatis", kcal: 239, prot: 6, tag: "Carbs" },
+      { id: "fruit", name: "Guava / Apple / Veggies Bowl", kcal: 150, prot: 4, tag: "Fiber" },
+      { id: "nuts", name: "Roasted Makhana / Almonds", kcal: 150, prot: 5, tag: "Snack" }
+    ];
+    let mealCounts = {};
+
+    // 6. ACTION PLAN CHECKLIST
+    const CHECKLIST_ITEMS = [
+      { id: "c1", cat: "Medical", text: "Share Nov 18 report with physician: B12 (186) + Homocysteine (43.04) for B12/B-complex therapy & 8–12 wk retest." },
+      { id: "c2", cat: "Medical", text: "Discuss dust allergy management (IgE 440.4) & retest hs-CRP only after allergy settles." },
+      { id: "c3", cat: "Medical", text: "Discuss borderline Iron (63) / RDW-CV (15.0%) and Lp(a) (33.03) / ApoB (95) strategy." },
+      { id: "c4", cat: "Medical", text: "Drink plain water before future fasting blood draws (prevents dry-fast urine concentration)." },
+      { id: "c5", cat: "Nutrition", text: "Ignore Dec tracker's 1,500 kcal auto-drop — hold 1,800–2,000 kcal/day." },
+      { id: "c6", cat: "Nutrition", text: "Lock in ≥125–135g protein daily using 2+ anchors (whey, soya chunks, low-fat paneer/tofu) & smooth Fri–Sun +400 kcal creep." },
+      { id: "c7", cat: "Training", text: "Enforce ≥48h rest between full-body sessions (zero back-to-back days) & keep Hack Squat at 1–2 RIR for left meniscus." },
+      { id: "c8", cat: "BIA", text: "Limit Tanita scans to every 8–12 weeks; avoid scanning within 72h of alcohol or >2,500 mg sodium." }
+    ];
+
+    // ==================== THEME & NAVIGATION ====================
+    const htmlEl = document.documentElement;
+    function initTheme() {
+      const saved = localStorage.getItem('sj_theme');
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        htmlEl.classList.add('dark');
+      }
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        htmlEl.classList.toggle('dark');
+        localStorage.setItem('sj_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+        updateChartColors();
+      });
+    }
+
+    let currentTab = 'overview';
+    const renderedTabs = {};
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+
+      // Update Desktop Nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm'
+          : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      });
+
+      // Update Mobile Nav
+      document.querySelectorAll('.mob-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/50'
+          : 'mob-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500 dark:text-slate-400';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      initTabCharts(tabId);
+    }
+
+    document.querySelectorAll('.nav-btn, .mob-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ==================== CHART.JS HELPERS ====================
+    const charts = {};
+    function getGridColor() { return htmlEl.classList.contains('dark') ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)'; }
+    function getTextColor() { return htmlEl.classList.contains('dark') ? '#94a3b8' : '#475569'; }
+
+    function updateChartColors() {
+      Object.values(charts).forEach(ch => {
+        if (!ch) return;
+        if (ch.options.scales) {
+          Object.values(ch.options.scales).forEach(sc => {
+            if (sc.grid) sc.grid.color = getGridColor();
+            if (sc.ticks) sc.ticks.color = getTextColor();
+          });
+        }
+        if (ch.options.plugins && ch.options.plugins.legend && ch.options.plugins.legend.labels) {
+          ch.options.plugins.legend.labels.color = getTextColor();
+        }
+        ch.update();
+      });
+    }
+
+    function initTabCharts(tabId) {
+      if (renderedTabs[tabId]) return;
+      renderedTabs[tabId] = true;
+
+      if (tabId === 'overview') {
+        // 1. Overview Weight Chart
+        const labels = DAILY.map(d => d.date.slice(5));
+        const biaPoints = DAILY.map(d => d.date === '2026-10-11' ? 133.7 : d.date === '2026-11-11' ? 131.1 : d.date === '2026-12-11' ? 127.2 : null);
+        const alcPoints = DAILY.map(d => d.alcohol ? d.weight : null);
+
+        charts.overviewWeight = new Chart(document.getElementById('chart-overview-weight'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Daily Home Scale (kg)', data: DAILY.map(d => d.weight), borderColor: 'rgba(148,163,184,0.6)', backgroundColor: 'transparent', borderWidth: 1.5, pointRadius: 2, tension: 0.2 },
+              { label: '7-Day Rolling Avg (kg)', data: DAILY.map(d => d.avg7), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.08)', fill: true, borderWidth: 2.5, pointRadius: 0, tension: 0.3 },
+              { label: 'Tanita BIA Scan', data: biaPoints, borderColor: '#e11d48', backgroundColor: '#e11d48', pointRadius: 6, pointStyle: 'rectRot', showLine: false },
+              { label: 'Alcohol Day', data: alcPoints, borderColor: '#f59e0b', backgroundColor: '#f59e0b', pointRadius: 5, pointStyle: 'triangle', showLine: false }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: getTextColor(), maxTicksLimit: 10, font: { size: 10 } } },
+              y: { min: 126, max: 137.5, grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } } }
+            }
+          }
+        });
+
+        // 2. Measurements Bar
+        charts.measBar = new Chart(document.getElementById('chart-measurements-bar'), {
+          type: 'bar',
+          data: {
+            labels: ['Hips', 'Chest', 'Waist', 'L Leg', 'R Leg', 'L Arm', 'R Arm'],
+            datasets: [{
+              label: 'Change (cm)',
+              data: [-15.5, -8.0, -6.0, -4.5, -3.5, -0.5, 0.0],
+              backgroundColor: ['#10b981', '#10b981', '#10b981', '#3b82f6', '#3b82f6', '#94a3b8', '#94a3b8'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } } },
+              y: { grid: { display: false }, ticks: { color: getTextColor(), font: { size: 11 } } }
+            }
+          }
+        });
+
+        // 3. Measurements Line
+        const mWeeks = Object.keys(MEASUREMENTS);
+        charts.measLine = new Chart(document.getElementById('chart-measurements-line'), {
+          type: 'line',
+          data: {
+            labels: mWeeks,
+            datasets: [
+              { label: 'Hips', data: mWeeks.map(w => MEASUREMENTS[w].Hips), borderColor: '#3b82f6', borderWidth: 2, tension: 0.25 },
+              { label: 'Waist', data: mWeeks.map(w => MEASUREMENTS[w].Waist), borderColor: '#e11d48', borderWidth: 2, tension: 0.25 },
+              { label: 'Chest', data: mWeeks.map(w => MEASUREMENTS[w].Chest), borderColor: '#10b981', borderWidth: 2, tension: 0.25 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: getTextColor(), boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: getTextColor(), font: { size: 10 } } },
+              y: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      if (tabId === 'diet') {
+        // Weekday Rhythm
+        charts.weekday = new Chart(document.getElementById('chart-weekday-rhythm'), {
+          type: 'bar',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+              { label: 'Mean MFP kcal', data: [1880, 1778, 1574, 1713, 2035, 1981, 2053], backgroundColor: ['#60a5fa','#60a5fa','#10b981','#60a5fa','#fb923c','#fb923c','#fb923c'], borderRadius: 6, yAxisID: 'y' },
+              { type: 'line', label: 'Next-Day Wt Δ (kg)', data: [-0.04, -0.15, -0.52, 0.08, -0.08, -0.09, -0.16], borderColor: '#be185d', backgroundColor: '#be185d', borderWidth: 2.5, pointRadius: 4, yAxisID: 'y1' }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: getTextColor(), boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: getTextColor(), font: { size: 11 } } },
+              y: { position: 'left', min: 0, max: 2500, grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } } },
+              y1: { position: 'right', min: -0.65, max: 0.25, grid: { display: false }, ticks: { color: '#be185d', font: { size: 10 } } }
+            }
+          }
+        });
+
+        // Diet Timeline
+        const validDays = DAILY.filter(d => d.mfp_kcal !== null);
+        charts.dietTimeline = new Chart(document.getElementById('chart-diet-timeline'), {
+          type: 'bar',
+          data: {
+            labels: validDays.map(d => d.date.slice(5)),
+            datasets: [
+              { label: 'MFP Calories', data: validDays.map(d => d.mfp_kcal), backgroundColor: 'rgba(99,102,241,0.35)', borderRadius: 3, yAxisID: 'y' },
+              { type: 'line', label: 'Protein (g)', data: validDays.map(d => d.protein), borderColor: '#10b981', borderWidth: 2, pointRadius: 2, tension: 0.2, yAxisID: 'y1' }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: getTextColor(), boxWidth: 10, font: { size: 11 } } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: getTextColor(), maxTicksLimit: 10, font: { size: 10 } } },
+              y: { position: 'left', min: 0, max: 3000, grid: { color: getGridColor() }, ticks: { color: getTextColor(), font: { size: 10 } } },
+              y1: { position: 'right', min: 0, max: 165, grid: { display: false }, ticks: { color: '#10b981', font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      if (tabId === 'bia') {
+        charts.biaComp = new Chart(document.getElementById('chart-bia-comp'), {
+          type: 'bar',
+          data: {
+            labels: ['Oct 11', 'Nov 11 (Spike)', 'Dec 11'],
+            datasets: [
+              { label: 'Fat Mass (kg)', data: [66.3, 67.1, 59.3], backgroundColor: '#f43f5e', borderRadius: 6 },
+              { label: 'Muscle Mass (kg)', data: [63.9, 60.7, 64.4], backgroundColor: '#3b82f6', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: getTextColor(), boxWidth: 10 } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: getTextColor() } },
+              y: { min: 50, max: 72, grid: { color: getGridColor() }, ticks: { color: getTextColor() } }
+            }
+          }
+        });
+
+        charts.biaSeg = new Chart(document.getElementById('chart-bia-segmental'), {
+          type: 'bar',
+          data: {
+            labels: ['Trunk', 'L Leg', 'R Leg', 'L Arm', 'R Arm'],
+            datasets: [
+              { label: 'Oct 11 Fat (kg)', data: [45.9, 8.2, 8.3, 1.9, 2.0], backgroundColor: 'rgba(148,163,184,0.6)', borderRadius: 5 },
+              { label: 'Dec 11 Fat (kg)', data: [40.6, 7.7, 7.6, 1.7, 1.7], backgroundColor: '#10b981', borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: getTextColor(), boxWidth: 10 } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: getTextColor() } },
+              y: { grid: { color: getGridColor() }, ticks: { color: getTextColor() } }
+            }
+          }
+        });
+
+        charts.biaRaw = new Chart(document.getElementById('chart-bia-raw'), {
+          type: 'line',
+          data: {
+            labels: ['Oct 11', 'Nov 11 (Spike)', 'Dec 11'],
+            datasets: [
+              { label: 'ECW/TBW (%) ↓ better', data: [42.8, 43.5, 42.2], borderColor: '#e11d48', borderWidth: 2.5, pointRadius: 5, yAxisID: 'y' },
+              { label: 'Phase Angle (°) ↑ better', data: [5.5, 5.4, 5.8], borderColor: '#10b981', borderWidth: 2.5, pointRadius: 5, yAxisID: 'y1' }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: getTextColor(), boxWidth: 10 } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: getTextColor() } },
+              y: { position: 'left', min: 41.5, max: 44.2, grid: { color: getGridColor() }, ticks: { color: '#e11d48' } },
+              y1: { position: 'right', min: 5.1, max: 6.1, grid: { display: false }, ticks: { color: '#10b981' } }
+            }
+          }
+        });
+      }
+
+      if (tabId === 'workouts') {
+        charts.strength = new Chart(document.getElementById('chart-strength'), {
+          type: 'bar',
+          data: {
+            labels: ['DB Lateral Raise', 'Neutral Lat Pulldown', 'DB RDL (Total)', 'Leg Extension', 'Tricep Pressdown', 'Cable Upper Back Row', 'DB Hammer Curl', 'Lying Leg Curl', 'BB Incline Press'],
+            datasets: [{
+              label: 'Est. 1RM Gain (%)',
+              data: [287, 125, 110, 97, 90, 80, 58, 53, 40],
+              backgroundColor: '#10b981',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: getGridColor() }, ticks: { color: getTextColor(), callback: v => '+' + v + '%' } },
+              y: { grid: { display: false }, ticks: { color: getTextColor(), font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    // ==================== BIA MODE TOGGLE & TABLE ====================
+    function setBiaMode(mode) {
+      const execEl = document.getElementById('bia-exec-view');
+      const rawEl = document.getElementById('bia-raw-view');
+      const btnExec = document.getElementById('btn-bia-exec');
+      const btnRaw = document.getElementById('btn-bia-raw');
+      if (mode === 'exec') {
+        execEl.classList.remove('hidden'); rawEl.classList.add('hidden');
+        btnExec.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300';
+        btnRaw.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400';
+      } else {
+        execEl.classList.add('hidden'); rawEl.classList.remove('hidden');
+        btnRaw.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300';
+        btnExec.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400';
+        if (charts.biaRaw) charts.biaRaw.resize();
+      }
+    }
+
+    function renderBiaTable() {
+      const tbody = document.getElementById('bia-table-body');
+      tbody.innerHTML = BIA_ROWS.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-2.5 px-2 font-medium">${r[0]}</td>
+          <td class="py-2.5 px-2">${r[1]}</td>
+          <td class="py-2.5 px-2 text-amber-700 dark:text-amber-400">${r[2]}</td>
+          <td class="py-2.5 px-2 font-semibold">${r[3]}</td>
+          <td class="py-2.5 px-2 font-bold text-emerald-600 dark:text-emerald-400">${r[4]}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== 68-DAY EXPLORER & MODAL ====================
+    function renderExplorer(filter = 'all') {
+      const filtered = DAILY.filter(d => {
+        if (filter === 'workout') return d.workout;
+        if (filter === 'alcohol') return d.alcohol;
+        if (filter === 'low_protein') return d.protein !== null && d.protein < 80;
+        if (filter === 'high_sodium') return d.sodium !== null && d.sodium > 2500;
+        if (filter === 'mismatch') return d.mismatchNote !== null;
+        return true;
+      });
+
+      document.getElementById('explorer-count').textContent = `${filtered.length} days`;
+      const tbody = document.getElementById('explorer-tbody');
+      tbody.innerHTML = filtered.slice().reverse().map(d => {
+        const tags = [];
+        if (d.workout) tags.push('<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">LIFT</span>');
+        if (d.alcohol) tags.push('<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[10px] font-bold">ALC</span>');
+        if (d.mismatchNote) tags.push('<span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-[10px] font-bold">AC8 Δ</span>');
+        if (d.whey > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${d.whey}W</span>`);
+        if (d.soya > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 text-[10px] font-bold">${d.soya}gS</span>`);
+
+        const protClass = d.protein === null ? '' : d.protein >= 120 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : d.protein < 80 ? 'text-rose-600 dark:text-rose-400 font-semibold' : '';
+        return `
+          <tr onclick="openDayModal('${d.date}')" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${d.date}</td>
+            <td class="py-2.5 px-3 font-bold">${d.weight.toFixed(1)} kg</td>
+            <td class="py-2.5 px-3">${d.mfp_kcal !== null ? d.mfp_kcal : '—'}</td>
+            <td class="py-2.5 px-3 ${protClass}">${d.protein !== null ? d.protein + 'g' : '—'}</td>
+            <td class="py-2.5 px-3">${d.sodium !== null ? d.sodium + 'mg' : '—'}</td>
+            <td class="py-2.5 px-3"><div class="flex flex-wrap gap-1">${tags.join('') || '<span class="text-slate-400 text-[10px]">—</span>'}</div></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(b => {
+          b.className = 'filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+        });
+        btn.className = 'filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white';
+        renderExplorer(btn.dataset.filter);
+      });
+    });
+
+    function openDayModal(dateStr) {
+      const d = DAILY.find(x => x.date === dateStr);
+      if (!d) return;
+      document.getElementById('modal-title').textContent = `${d.date} • ${d.weight.toFixed(1)} kg`;
+      const deltaStr = d.nextDelta === null ? 'N/A' : (d.nextDelta > 0 ? `+${d.nextDelta} kg` : `${d.nextDelta} kg`);
+      const deltaCol = d.nextDelta !== null && d.nextDelta < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400';
+
+      document.getElementById('modal-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <span class="text-xs text-slate-500 block">7-Day Rolling Avg</span>
+            <strong class="text-base">${d.avg7.toFixed(2)} kg</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <span class="text-xs text-slate-500 block">Next-Day Scale Δ</span>
+            <strong class="text-base ${deltaCol}">${deltaStr}</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <span class="text-xs text-slate-500 block">MFP / AC8 Calories</span>
+            <strong class="text-base">${d.mfp_kcal ?? '—'} / ${d.ac8_kcal ?? '—'} kcal</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <span class="text-xs text-slate-500 block">Protein / Carbs / Fiber</span>
+            <strong class="text-base">${d.protein ?? '—'}g / ${d.carbs ?? '—'}g / ${d.fiber ?? '—'}g</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <span class="text-xs text-slate-500 block">Sodium / Steps</span>
+            <strong class="text-base">${d.sodium ?? '—'} mg / ${d.steps ?? '—'}</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <span class="text-xs text-slate-500 block">Protein Anchors</span>
+            <strong class="text-base">Whey: ${d.whey} sc • Soya: ${d.soya}g</strong>
+          </div>
+        </div>
+        ${d.workout ? '<div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-800 dark:text-indigo-200 text-xs font-semibold">🏋️ Full-body workout completed on this day.</div>' : ''}
+        ${d.alcoholNote ? `<div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs font-semibold">🥃 Alcohol: ${d.alcoholNote}</div>` : ''}
+        ${d.mismatchNote ? `<div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 text-xs font-semibold">⚠️ Tracker Audit: ${d.mismatchNote}</div>` : ''}
+      `;
+      const modal = document.getElementById('day-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById('day-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('day-modal').addEventListener('click', e => {
+      if (e.target.id === 'day-modal') closeDayModal();
+    });
+
+    // ==================== BLOOD LABS RENDER & SEARCH ====================
+    let activeLabFilter = 'all';
+    function renderLabs() {
+      const q = document.getElementById('lab-search').value.toLowerCase().trim();
+      const filtered = LABS.filter(l => {
+        const matchFilter = activeLabFilter === 'all' || l.status === activeLabFilter;
+        const matchQuery = !q || l.name.toLowerCase().includes(q) || l.cat.toLowerCase().includes(q) || l.note.toLowerCase().includes(q);
+        return matchFilter && matchQuery;
+      });
+
+      const badgeStyles = {
+        action: 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300',
+        borderline: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+        optimal: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+      };
+      const barColors = { action: 'bg-rose-500', borderline: 'bg-amber-500', optimal: 'bg-emerald-500' };
+      const barWidths = { action: '90%', borderline: '70%', optimal: '45%' };
+
+      document.getElementById('lab-list').innerHTML = filtered.map(l => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${l.cat}</span>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">${l.name}</h4>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeStyles[l.status]}">${l.status}</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="text-lg font-extrabold">${l.val}</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Ref: ${l.ref}</span>
+            </div>
+            <div class="mt-2 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${barColors[l.status]} rounded-full" style="width: ${barWidths[l.status]}"></div>
+            </div>
+          </div>
+          <p class="mt-2.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${l.note}</p>
+        </div>
+      `).join('') || '<p class="text-sm text-slate-500 col-span-2 text-center py-8">No matching biomarkers found.</p>';
+    }
+
+    document.getElementById('lab-search').addEventListener('input', renderLabs);
+    document.querySelectorAll('.lab-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeLabFilter = btn.dataset.labFilter;
+        document.querySelectorAll('.lab-filter-btn').forEach(b => b.classList.remove('ring-2', 'ring-indigo-500'));
+        btn.classList.add('ring-2', 'ring-indigo-500');
+        renderLabs();
+      });
+    });
+
+    // ==================== DOCTOR SUMMARY COPY ====================
+    function copyDoctorSummary() {
+      const summary = `DOCTOR VISIT SUMMARY — SHANTANU JOGLEKAR (Male, 35 yrs, 175 cm)
+Date of Labs: Nov 18, 2026 (08:06 AM, 11h dry fast without water, pre-workout)
+Context: Vegetarian, no supplements/creatine, nightly CPAP, active dust allergy since Nov 2026, lost 9.2 kg (136.5 -> 127.3 kg) over 67 days with 3x/wk resistance training.
+
+KEY OUT-OF-RANGE / ACTIONABLE LABS:
+1. Vitamin B12: 186.0 pg/mL (Ref 211–911) [LOW] -> Driving Homocysteine: 43.04 umol/L (Ref <=14.9, ~2.9x upper limit). Folate (B9) is normal (7.69). Requesting therapeutic B12/B-complex plan & retest timeline.
+2. Total IgE: 440.4 IU/mL (Ref 0–158) [HIGH] -> Matches active dust allergy.
+3. Inflammation: CRP 5.20 mg/L (0–3.3), hs-CRP 4.90 mg/L (<=3.0), ESR 13 mm/hr (0–10). Likely adiposity + active dust allergy (SGOT 23, RF <3.5). Plan to retest hs-CRP allergy-free.
+4. Iron/CBC: Serum Iron 63 ug/dL (65–175), RDW-CV 15.0% (11.5–14.0), Ferritin 48.80, Hb 15.2 g/dL.
+5. Lipids/Cardiac: LDL 108 (<100), Non-HDL 130 (<130), ApoB 95 (<90), Lp(a) 33.03 (<30), HDL 41, TG 108, ApoB/A1 0.85.
+6. Benign/Context: Creatinine 0.65 (veg/no creatine; eGFR 126, UACR 4.4), Urine Ketones 1+ (11h dry fast + fat loss), Calcium 8.7 (lower boundary).
+7. Optimal Markers: HbA1c 5.2%, Fasting Glucose 78, SGOT 23 / SGPT 27 / GGT 16, TSH 1.02, Vit D 45.2.`;
+
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Doctor summary copied to clipboard!');
+      } catch (e) {
+        showToast('Press Ctrl+C to copy summary.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
+    }
+
+    // ==================== FEATURE 1: GOAL ETA SIMULATOR ====================
+    function updateSimulator() {
+      const kcal = parseInt(document.getElementById('sim-kcal').value, 10);
+      const burn = parseInt(document.getElementById('sim-burn').value, 10);
+      document.getElementById('sim-kcal-val').textContent = `${kcal.toLocaleString()} kcal`;
+      document.getElementById('sim-burn-val').textContent = `+${burn} kcal`;
+
+      const tdee = 2820 + burn;
+      const dailyDeficit = Math.max(100, tdee - kcal);
+      const weeklyLoss = (dailyDeficit * 7) / 7700; // kg/wk
+
+      document.getElementById('sim-pace-badge').textContent = `-${weeklyLoss.toFixed(2)} kg / week`;
+      document.getElementById('sim-warning').classList.toggle('hidden', kcal >= 1650);
+
+      const startWt = 127.3;
+      const startDate = new Date('2026-12-11T00:00:00');
+      const targets = [120, 110, 100, 90, 80];
+
+      document.getElementById('sim-milestones').innerHTML = targets.map(tg => {
+        const weeksNeeded = (startWt - tg) / weeklyLoss;
+        const eta = new Date(startDate.getTime() + weeksNeeded * 7 * 86400000);
+        const etaStr = eta.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 text-center">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block">${tg} kg</span>
+            <strong class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 block mt-0.5">${etaStr}</strong>
+            <span class="text-[10px] text-slate-400">${Math.round(weeksNeeded)} wks</span>
+          </div>
+        `;
+      }).join('');
+    }
+    document.getElementById('sim-kcal').addEventListener('input', updateSimulator);
+    document.getElementById('sim-burn').addEventListener('input', updateSimulator);
+
+    // ==================== FEATURE 4: MEAL BUILDER ====================
+    function renderMealBuilder() {
+      let totalKcal = 0, totalProt = 0;
+      MEAL_STAPLES.forEach(item => {
+        const c = mealCounts[item.id] || 0;
+        totalKcal += c * item.kcal;
+        totalProt += c * item.prot;
+      });
+
+      document.getElementById('mb-kcal-text').textContent = `${totalKcal} kcal`;
+      document.getElementById('mb-prot-text').textContent = `${totalProt} g`;
+      document.getElementById('mb-kcal-bar').style.width = Math.min(100, (totalKcal / 2000) * 100) + '%';
+      document.getElementById('mb-prot-bar').style.width = Math.min(100, (totalProt / 135) * 100) + '%';
+
+      document.getElementById('meal-builder-grid').innerHTML = MEAL_STAPLES.map(item => {
+        const c = mealCounts[item.id] || 0;
+        return `
+          <div class="p-3 rounded-xl border ${c > 0 ? 'border-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'} flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">${item.name}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${item.kcal} kcal • <strong class="text-emerald-600 dark:text-emerald-400">${item.prot}g P</strong></p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="adjMeal('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700">-</button>
+              <span class="w-5 text-center text-xs font-bold">${c}</span>
+              <button onclick="adjMeal('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adjMeal(id, delta) {
+      mealCounts[id] = Math.max(0, (mealCounts[id] || 0) + delta);
+      renderMealBuilder();
+    }
+    function loadOptimalMealPreset() {
+      mealCounts = { whey: 2, soya: 1, paneer: 1, moong: 1, dahi: 1, chapati: 1, fruit: 2, nuts: 1 };
+      renderMealBuilder();
+      showToast('Loaded Optimal Day: 1,879 kcal • 130g Protein!');
+    }
+    function resetMealBuilder() {
+      mealCounts = {};
+      renderMealBuilder();
+    }
+
+    // ==================== FEATURE 6: ACTION PLAN CHECKLIST ====================
+    function renderChecklist() {
+      const saved = JSON.parse(localStorage.getItem('sj_checklist') || '{}');
+      let doneCount = 0;
+      document.getElementById('checklist-container').innerHTML = CHECKLIST_ITEMS.map(item => {
+        const checked = !!saved[item.id];
+        if (checked) doneCount++;
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-colors">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" class="mt-0.5 w-4 h-4 accent-indigo-600 rounded shrink-0" />
+            <div class="text-xs sm:text-sm ${checked ? 'line-through text-slate-400' : ''}">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 mr-1.5">${item.cat}</span>
+              ${item.text}
+            </div>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('checklist-progress').textContent = `${doneCount} / ${CHECKLIST_ITEMS.length} Done`;
+    }
+
+    function toggleCheck(id) {
+      const saved = JSON.parse(localStorage.getItem('sj_checklist') || '{}');
+      saved[id] = !saved[id];
+      localStorage.setItem('sj_checklist', JSON.stringify(saved));
+      renderChecklist();
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderBiaTable();
+      renderExplorer('all');
+      renderLabs();
+      updateSimulator();
+      loadOptimalMealPreset();
+      renderChecklist();
+      switchTab('overview');
+    });
+  </script>
+</body>
+</html>
